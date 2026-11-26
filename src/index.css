@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces (dark-first, cool slate) */
+  --color-ink-950: #07090d;
+  --color-ink-900: #0b0f14;
+  --color-ink-850: #10151c;
+  --color-ink-800: #171c23;
+  --color-ink-700: #222a33;
+  --color-ink-600: #2f3945;
+
+  /* Brand: leaf → teal. Kept teal-leaning so UI never blends with imagery greens. */
+  --color-leaf-300: #6ee7b7;
+  --color-leaf-400: #34d399;
+  --color-leaf-500: #10b981;
+  --color-teal-glow: #2dd4bf;
+  --color-sky-glow: #22d3ee;
+  --color-sun-400: #fbbf24;
+
+  --radius-panel: 1rem;
+  --radius-sheet: 1.5rem;
+
+  --shadow-panel: 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -12px rgb(0 0 0 / 0.7);
+  --shadow-control: 0 0 0 1px rgb(255 255 255 / 0.07), 0 6px 16px -6px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 0 0 1px rgb(52 211 153 / 0.35), 0 0 24px -4px rgb(45 212 191 / 0.45);
+
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-snappy) infinite;
+
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+
+/* Frosted glass panel. NOTE: -webkit-backdrop-filter must come FIRST
+   (lightningcss 1.33 drops the unprefixed property otherwise). */
+@utility glass {
+  background-color: rgb(16 21 28 / 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: var(--shadow-panel);
+}
+
+@utility glass-soft {
+  background-color: rgb(16 21 28 / 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow-control);
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #6ee7b7 0%, #2dd4bf 45%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-soft { background-color: var(--color-ink-850); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  /* Tailwind v4 preflight (outer context) beats ::slotted()/:host rules inside ArcGIS shadow roots. */
+  arcgis-map > [slot] {
+    margin: revert-layer;
+    padding: revert-layer;
+  }
+
+  /* Styled range input used by sliders */
+  input[type="range"].range {
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-leaf-400) var(--fill, 50%), rgb(255 255 255 / 0.12) var(--fill, 50%));
+    cursor: pointer;
+  }
+  input[type="range"].range::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: white;
+    box-shadow: 0 0 0 4px rgb(52 211 153 / 0.35), 0 2px 6px rgb(0 0 0 / 0.5);
+    transition: transform 150ms var(--ease-snappy);
+  }
+  input[type="range"].range:active::-webkit-slider-thumb { transform: scale(1.15); }
+  input[type="range"].range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 9999px;
+    background: white;
+    box-shadow: 0 0 0 4px rgb(52 211 153 / 0.35), 0 2px 6px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* Unlayered on purpose: beats Calcite's anonymous @layer, which ArcGIS still injects. */
+:root {
+  color-scheme: dark;
+  --calcite-font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --calcite-color-brand: #34d399;
+  --calcite-color-focus: #2dd4bf;
+  --arcgis-view-color-focus: #2dd4bf;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  background: var(--color-ink-900);
+  color: #e8edf2;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  isolation: isolate;
+}
+
+arcgis-map {
+  display: block;
+  height: 100%;
+  width: 100%;
+}

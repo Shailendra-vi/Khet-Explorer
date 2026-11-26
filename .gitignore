@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Environment variables (API keys, tokens)
+.env
+.env.*
+!.env.example
+
+# Private project notes (kept local, not committed)
+docs/
+CLAUDE.md
+.claude/settings.local.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.sublime-workspace
+.history/
+
+# Vite cache
+.vite/
+
+# OS files
+.DS_Store
+Thumbs.db
