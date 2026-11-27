@@ -13,7 +13,7 @@ import { cancelSketch, getSketch, startCreate, useDrawStore } from "@/tools/draw
 import { RANGES } from "@/tools/inspect/timeseries";
 import { ndviLabel, seasonMetrics, summarize } from "@/tools/inspect/summarize";
 import { SeasonScorecard } from "@/tools/inspect/SeasonScorecard";
-import { FieldMaps } from "./FieldMaps";
+import { FieldMaps } from "./FieldMaps.jsx";
 import { ChartSkeleton, ExpandedChart, MapDateBar, SummaryBlock, usePassPicking, useRangeStart } from "@/tools/inspect/CropTimeline";
 import {
   addOverlay,
