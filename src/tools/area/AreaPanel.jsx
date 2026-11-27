@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Download, Expand, Loader2, Pentagon, Plus, RefreshCw, Square, X } from "lucide-react";
+import { Download, Expand, Loader2, Pentagon, Plus, RefreshCw, Square, Trash2, X } from "lucide-react";
 import Graphic from "@arcgis/core/Graphic.js";
 import { useMapView } from "@/map/MapContext";
 import { flyTo, markerLayer, sketchLayer } from "@/map/engine";
@@ -9,7 +9,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Hint, PanelSection } from "@/components/ui/PanelSection";
 import { formatArea, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { cancelSketch, getSketch, startCreate, useDrawStore } from "@/tools/draw/sketch";
+import { cancelSketch, deleteShape, getSketch, startCreate, useDrawStore } from "@/tools/draw/sketch";
 import { RANGES } from "@/tools/inspect/timeseries";
 import { ndviLabel, seasonMetrics, summarize } from "@/tools/inspect/summarize";
 import { SeasonScorecard } from "@/tools/inspect/SeasonScorecard";
@@ -245,6 +245,16 @@ export function AreaPanel() {
                       className="mr-1 grid h-5 w-5 place-items-center rounded-md text-white/50 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow"
                     >
                       {ov ? <X className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                    </button>
+                  )}
+                  {active && (
+                    <button
+                      onClick={() => deleteShape(p.id)}
+                      aria-label={`Delete ${p.name} from the map`}
+                      title="Delete this field from the map"
+                      className="mr-1 grid h-5 w-5 place-items-center rounded-md text-white/50 outline-none hover:bg-red-500/15 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-teal-glow"
+                    >
+                      <Trash2 className="h-3 w-3" />
                     </button>
                   )}
                 </div>
