@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { ShareActions } from "./ShareActions";
 import { useAppStore } from "@/store/useAppStore";
 import { getPreset, MIN_IMAGERY_ZOOM } from "@/config/sentinel2";
 
@@ -83,6 +84,8 @@ export function TopBar() {
       </div>
 
       <div className="glass pointer-events-auto flex h-12 items-center gap-1 rounded-2xl px-1.5">
+        <ShareActions />
+        <div className="mx-0.5 h-5 w-px bg-white/10" />
         <Tooltip label="Quick tour" side="bottom">
           <button
             onClick={startTour}

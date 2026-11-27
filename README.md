@@ -16,6 +16,7 @@
 - **Split compare**: pick two dates on the chart and drag the divider on the map to compare them side by side.
 - **Inspect pixel**: NDVI and NDMI values, a crop-health label, all 12 surface-reflectance bands, the pixel's scene classification, and the scene's date and cloud cover for any clicked spot.
 - **Map controls**: zoom, back to India, my location, a compass, live cursor coordinates and the current ground resolution.
+- **Share and capture**: the address bar always holds the current view (place, imagery, season or date, compare pair, tool and inspected field), so **Copy link** shares exactly what you see. **Screenshot** saves a PNG with a caption and data attribution.
 - **Responsive**: the side panel becomes a swipeable bottom sheet on phones. Keyboard shortcuts `1`–`6` open the tools, `V` toggles the imagery and `Esc` closes the panel.
 
 ### Planned

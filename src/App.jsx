@@ -7,6 +7,7 @@ import { MapContext } from "@/map/MapContext";
 import { useMapSync } from "@/map/useMapSync";
 import { useIntro } from "@/map/useIntro";
 import { usePcImagery } from "@/map/pcImagery";
+import { useUrlState } from "@/map/useUrlState";
 import { CompareDivider } from "@/components/layout/CompareDivider";
 import { ZoomHint } from "@/components/layout/ZoomHint";
 import { useAppStore } from "@/store/useAppStore";
@@ -33,6 +34,7 @@ export function App() {
   useSceneQuery(ctx.view);
   useSceneFootprint();
   usePcImagery(ctx.view);
+  useUrlState(ctx.view);
 
   return (
     <MapContext.Provider value={value}>

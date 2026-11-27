@@ -156,6 +156,23 @@ export function pickScene(s) {
   selectScene({ oid: s.oid, name: s.name, date: s.date, cloud: s.cloud, tile: s.tile, satellite: s.satellite });
 }
 
+/** Lock the map to an Esri scene by its name (restoring a shared link). Returns false if it's gone. */
+export async function selectSceneByName(name) {
+  const fs = await s2Layer.queryRasters({
+    where: `name = '${name.replace(/'/g, "''")}'`,
+    outFields: ["objectid", "name", "productname", "acquisitiondate", "cloudcover", "tilename"],
+    returnGeometry: true,
+    num: 1,
+  });
+  const f = fs.features[0];
+  if (!f) return false;
+  const scene = toScene(f);
+  const store = useScenesStore.getState();
+  if (!store.scenes.some((s) => s.name === scene.name)) useScenesStore.setState({ scenes: dedupeByDay([...store.scenes, scene]) });
+  pickScene(scene);
+  return true;
+}
+
 /** Step to the previous/next matching scene in time. dir: -1 older, +1 newer. */
 export function stepScene(dir) {
   const { scene, sceneFilter } = useAppStore.getState();

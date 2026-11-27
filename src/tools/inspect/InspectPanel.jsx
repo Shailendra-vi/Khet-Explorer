@@ -5,6 +5,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { CropTimeline } from "./CropTimeline";
 import { cancelTimeseries, loadTimeseries, useTimeseriesStore } from "./timeseries";
 import Graphic from "@arcgis/core/Graphic.js";
+import Point from "@arcgis/core/geometry/Point.js";
 import { useMapView } from "@/map/MapContext";
 import { markerLayer } from "@/map/engine";
 import { useAppStore } from "@/store/useAppStore";
@@ -57,36 +58,41 @@ const sameSpot = (a, b) => a && b && Math.abs(a.lon - b.lon) < 1e-7 && Math.abs(
 export function InspectPanel() {
   const view = useMapView();
   const [tab, setTab] = useState("timeline");
-  const [point, setPoint] = useState(null); // ArcGIS Point of the last click
+  const point = useAppStore((s) => s.inspectAt); // { lon, lat } of the last click (in the store so links can share it)
   const [state, setState] = useState({ status: "idle" });
   const abortRef = useRef(null);
 
-  // Map click → remember the point + drop a marker
+  // Map click → remember the spot
   useEffect(() => {
     if (!view) return;
     const container = view.container;
     if (container) container.style.cursor = "crosshair";
     const handle = view.on("click", (e) => {
       e.stopPropagation();
-      const p = e.mapPoint;
-      markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "inspect"));
-      markerLayer.add(
-        new Graphic({
-          geometry: p,
-          attributes: { kind: "inspect" },
-          symbol: { type: "simple-marker", style: "circle", size: 14, color: [0, 0, 0, 0], outline: { color: [110, 231, 183, 1], width: 2.5 } },
-        }),
-      );
-      setPoint(p);
+      useAppStore.getState().setInspectAt({ lon: e.mapPoint.longitude, lat: e.mapPoint.latitude });
     });
     return () => {
       handle.remove();
       abortRef.current?.abort();
       cancelTimeseries();
       if (container) container.style.cursor = "";
-      markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "inspect"));
     };
   }, [view]);
+
+  // Marker on the inspected spot
+  useEffect(() => {
+    const clear = () => markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "inspect"));
+    clear();
+    if (!point) return;
+    markerLayer.add(
+      new Graphic({
+        geometry: new Point({ longitude: point.lon, latitude: point.lat }),
+        attributes: { kind: "inspect" },
+        symbol: { type: "simple-marker", style: "circle", size: 14, color: [0, 0, 0, 0], outline: { color: [110, 231, 183, 1], width: 2.5 } },
+      }),
+    );
+    return clear;
+  }, [point]);
 
   // Pixel tab: one light Planetary Computer read for the date the map is showing (cached; no Esri identify)
   const scene = useAppStore((s) => s.scene);
@@ -96,7 +102,7 @@ export function InspectPanel() {
     abortRef.current?.abort();
     const ctrl = (abortRef.current = new AbortController());
     setState({ status: "loading", point });
-    readPixel({ lon: point.longitude, lat: point.latitude }, { scene, seasonId }, ctrl.signal)
+    readPixel(point, { scene, seasonId }, ctrl.signal)
       .then((data) => !ctrl.signal.aborted && setState({ status: data.empty ? "empty" : "done", point, data }))
       .catch((err) => !ctrl.signal.aborted && err?.name !== "AbortError" && setState({ status: "error", point }));
     return () => ctrl.abort();
@@ -105,8 +111,7 @@ export function InspectPanel() {
   // Timeline tab: load the series for a new spot
   useEffect(() => {
     if (tab !== "timeline" || !point) return;
-    const loc = { lon: point.longitude, lat: point.latitude };
-    if (!sameSpot(useTimeseriesStore.getState().location, loc)) loadTimeseries(loc);
+    if (!sameSpot(useTimeseriesStore.getState().location, point)) loadTimeseries(point);
   }, [tab, point]);
 
   return (
@@ -135,7 +140,7 @@ function PixelView({ state }) {
 
       {status !== "idle" && (
         <PanelSection title="Location">
-          <p className="font-mono text-xs tabular-nums text-white/80">{formatLatLon(point?.latitude, point?.longitude)}</p>
+          <p className="font-mono text-xs tabular-nums text-white/80">{formatLatLon(point?.lat, point?.lon)}</p>
         </PanelSection>
       )}
 
@@ -156,7 +161,7 @@ function PixelView({ state }) {
           </motion.p>
         )}
         {status === "done" && data && (
-          <motion.div key={`${point?.x}-${point?.y}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+          <motion.div key={`${point?.lon}-${point?.lat}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             {cls && (
               <div className="flex items-center gap-3 rounded-2xl p-4 ring-1 ring-white/10" style={{ background: `linear-gradient(135deg, ${cls.color}33, transparent)` }}>
                 <span className="h-10 w-10 shrink-0 rounded-xl" style={{ background: cls.color }} />

@@ -1,7 +1,14 @@
 import { create } from "zustand";
 import { safeStorage } from "@/lib/utils";
+import { initialUrl } from "@/lib/urlState";
+import { ALL_PRESETS } from "@/config/sentinel2";
+import { getAvailableSeasons } from "@/config/seasons";
 
 const WELCOMED_KEY = "khet.welcomed";
+
+// Starting values from a shared link (validated; anything unknown falls back to the default)
+const urlPreset = ALL_PRESETS.some((p) => p.id === initialUrl.preset) ? initialUrl.preset : "natural";
+const urlSeason = getAvailableSeasons().some((s) => s.id === initialUrl.season) ? initialUrl.season : "latest";
 
 /**
  * App state that React renders from. Only serialisable values live here —
@@ -23,30 +30,32 @@ export const useAppStore = create((set, get) => ({
   tourStep: null,
   startTour: () => {
     get().closeWelcome();
-    set({ tourStep: 0, activeTool: null });
+    set({ tourStep: 0, activeTool: null, inspectAt: null });
   },
   setTourStep: (tourStep) => set({ tourStep }),
 
   // Tools
   activeTool: null, // "imagery" | "indices" | "draw" | "measure" | "inspect" | null
+  // Leaving the Inspect tool forgets the inspected spot.
   toggleTool: (id) =>
     set((s) => {
       const activeTool = s.activeTool === id ? null : id;
-      return { activeTool, timelineOpen: activeTool === "scenes" ? true : s.timelineOpen };
+      return { activeTool, timelineOpen: activeTool === "scenes" ? true : s.timelineOpen, ...(activeTool !== "inspect" && { inspectAt: null }) };
     }),
-  setTool: (activeTool) => set((s) => ({ activeTool, timelineOpen: activeTool === "scenes" ? true : s.timelineOpen })),
+  setTool: (activeTool) =>
+    set((s) => ({ activeTool, timelineOpen: activeTool === "scenes" ? true : s.timelineOpen, ...(activeTool !== "inspect" && { inspectAt: null }) })),
 
   // Sentinel-2 rendering
-  presetId: "natural",
+  presetId: urlPreset,
   setPreset: (presetId) => set({ presetId }),
   opacity: 1,
   setOpacity: (opacity) => set({ opacity }),
   // Choosing a season returns to the automatic mosaic (unlocks any selected scene).
-  seasonId: "latest",
+  seasonId: urlSeason,
   setSeason: (seasonId) => set({ seasonId, scene: null, compare: null }),
 
   // Show/hide the Sentinel-2 layer (basemap-only mode)
-  imageryVisible: true,
+  imageryVisible: initialUrl.imagery,
   toggleImagery: () => set((s) => ({ imageryVisible: !s.imageryVisible })),
 
   // A single locked Sentinel-2 pass (null = automatic season mosaic, i.e. "current imagery").
@@ -84,6 +93,10 @@ export const useAppStore = create((set, get) => ({
       const keep = s.compare?.left ?? s.compare?.right;
       return { compare: null, scene: keep ? { ...keep, source: "pc" } : s.scene };
     }),
+
+  // Spot being inspected (Inspect tool) → { lon, lat } | null. In the store so it can be shared by URL.
+  inspectAt: null,
+  setInspectAt: (inspectAt) => set({ inspectAt }),
 
   // Scene timeline
   timelineOpen: false,

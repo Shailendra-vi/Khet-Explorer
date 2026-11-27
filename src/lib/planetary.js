@@ -73,3 +73,35 @@ export function pointValues(item, { lon, lat }, assets, signal) {
     }
   });
 }
+
+/**
+ * Look up items by id (one small STAC search) → [{ id, date, cloud, baseline, bbox }] in the order given.
+ * Used to restore dates from a shared link.
+ */
+export async function getItems(ids, signal) {
+  const res = await fetch(PC.stacSearch, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      collections: [PC.collection],
+      ids,
+      limit: ids.length,
+      fields: { include: ["id", "bbox", "properties.datetime", "properties.eo:cloud_cover", "properties.s2:processing_baseline"], exclude: ["assets", "links", "geometry"] },
+    }),
+    signal,
+  });
+  if (!res.ok) throw new Error(`STAC search failed (${res.status})`);
+  const byId = new Map(
+    (await res.json()).features.map((f) => [
+      f.id,
+      {
+        id: f.id,
+        date: Date.parse(f.properties.datetime),
+        cloud: f.properties["eo:cloud_cover"] / 100,
+        baseline: Number(f.properties["s2:processing_baseline"]) || 0,
+        bbox: f.bbox ?? null,
+      },
+    ]),
+  );
+  return ids.map((id) => byId.get(id) ?? null);
+}
