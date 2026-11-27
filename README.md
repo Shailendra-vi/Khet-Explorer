@@ -9,17 +9,17 @@
 - **Crop health indices**: NDVI (vegetation vigour) and NDMI (crop moisture), each with a colour legend.
 - **Crop seasons**: shows the clearest scene closest to the peak of Kharif, Rabi or Zaid, or the latest cloud-free view.
 - **Scenes & dates**: every Sentinel-2 pass over the map centre in the last ~14 months, shown as a draggable timeline over the map or as a list. Filter by season and cloud cover, step through dates with the arrow keys, and lock the map to one real pass with its footprint and details.
-- **Basemap-only mode**: hide the satellite imagery with one click or the `V` key.
+- **Basemap-only mode**: remove the satellite imagery from the map with one click or the `V` key. Imagery only loads from zoom 9 in, so zoomed-out views make no imagery requests.
 - **Draw**: outline fields as polygons, rectangles or circles, or add lines and points. Areas are labelled live in hectares, acres or km².
 - **Measure**: distance and area, measured on the Earth's curved surface.
-- **Inspect pixel**: click anywhere to get NDVI and NDMI values, a crop-health label, all 13 band values, and the scene's date and cloud cover.
+- **Crop-health timeline**: click any field to chart its NDVI (and optionally NDMI) from every Sentinel-2 pass over the last 1, 2 or 3 years. Cloudy dates are masked out, each season's peak is marked, and a plain-language summary describes growth, peaks and likely harvest. Readings are saved in the browser, so revisiting a field is instant. Hover the chart for dates; click a point to show that exact image on the map, then use **Current imagery** to go back.
+- **Split compare**: pick two dates on the chart and drag the divider on the map to compare them side by side.
+- **Inspect pixel**: NDVI and NDMI values, a crop-health label, all 12 surface-reflectance bands, the pixel's scene classification, and the scene's date and cloud cover for any clicked spot.
 - **Map controls**: zoom, back to India, my location, a compass, live cursor coordinates and the current ground resolution.
 - **Responsive**: the side panel becomes a swipeable bottom sheet on phones. Keyboard shortcuts `1`–`6` open the tools, `V` toggles the imagery and `Esc` closes the panel.
 
 ### Planned
 
-- Crop-health (NDVI) timeline for any clicked field
-- Swipe to compare two dates
 - Crop-health statistics and charts for a selected area, by season or year
 - AI assistant for plain-language questions about the map and the data
 
@@ -33,15 +33,16 @@
 | Animation | [Motion](https://motion.dev/) |
 | State | [Zustand](https://zustand.docs.pmnd.rs/) |
 | Icons | [Lucide](https://lucide.dev/) |
+| Charts | [Recharts](https://recharts.org/) (lazy-loaded) |
 
 The ArcGIS SDK is used only for the map, layers and geometry work. Every control on screen is a custom React component; none of the SDK's built-in Calcite widgets are used.
 
 ## Data sources
 
 - **Sentinel-2 imagery**: [Esri Sentinel-2 Views](https://www.arcgis.com/home/item.html?id=fd61b9e0c69c4e14bebd50a9a968348c) image service. It contains Copernicus Sentinel-2 Level-1C data covering roughly the last 14 months, is public, and needs no API key.
+- **Timelines, pixel values and dates picked on the chart**: Sentinel-2 Level-2A surface reflectance from [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a) (STAC search, point-value and tile APIs). Public, no key, archive from 2015. Its scene classification layer (SCL) is used to drop cloudy and shadowed dates.
 - **Basemap**: Esri World Imagery and World Boundaries & Places.
 
-> Values shown by the inspect tool come from top-of-atmosphere (Level-1C) imagery, so treat them as estimates, not calibrated surface reflectance.
 
 ## Getting started
 

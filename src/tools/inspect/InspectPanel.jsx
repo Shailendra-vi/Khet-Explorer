@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarDays, Cloud, Crosshair, Loader2, MousePointerClick } from "lucide-react";
+import { CalendarDays, ChartSpline as LineChart, Cloud, Crosshair, Loader2, MousePointerClick } from "lucide-react";
+import { Segmented } from "@/components/ui/Segmented";
+import { CropTimeline } from "./CropTimeline";
+import { cancelTimeseries, loadTimeseries, useTimeseriesStore } from "./timeseries";
 import Graphic from "@arcgis/core/Graphic.js";
-import RasterFunction from "@arcgis/core/layers/support/RasterFunction.js";
 import { useMapView } from "@/map/MapContext";
-import { markerLayer, s2Layer } from "@/map/engine";
-import { SENTINEL2 } from "@/config/sentinel2";
+import { markerLayer } from "@/map/engine";
+import { useAppStore } from "@/store/useAppStore";
 import { Hint, PanelSection } from "@/components/ui/PanelSection";
 import { formatDate, formatLatLon } from "@/lib/format";
-
-const RAW = new RasterFunction({ functionName: "None" });
+import { readPixel } from "./pixel";
 
 const NDVI_CLASSES = [
   { max: 0, label: "Water / built-up", color: "#64748b" },
@@ -19,32 +20,6 @@ const NDVI_CLASSES = [
   { max: Infinity, label: "Dense, healthy crop", color: "#1a9850" },
 ];
 const classify = (v) => NDVI_CLASSES.find((c) => v <= c.max);
-
-async function inspect(point, signal) {
-  const res = await s2Layer.identify(
-    { geometry: point, mosaicRule: s2Layer.mosaicRule ?? undefined, rasterFunction: RAW, returnCatalogItems: true, returnGeometry: false },
-    { signal },
-  );
-  if (!res?.value || res.value === "NoData") return { empty: true };
-  const dn = res.value.split(/[\s,]+/).map(Number);
-  const r = dn.map(SENTINEL2.toReflectance);
-  const b = (id) => r[SENTINEL2.bands.findIndex((x) => x.id === id)];
-  const nd = (a, c) => (a + c === 0 ? null : (a - c) / (a + c));
-
-  // Which scene supplied the top pixel? (properties.Values[i] ↔ catalogItems.features[i])
-  const values = res.properties?.Values ?? [];
-  const idx = Math.max(0, values.findIndex((v) => v === res.value));
-  const scene = res.catalogItems?.features?.[idx]?.attributes ?? null;
-
-  return {
-    reflectance: r,
-    ndvi: nd(b("B8"), b("B4")),
-    ndmi: nd(b("B8"), b("B11")),
-    date: scene?.acquisitiondate ?? null,
-    cloud: scene?.cloudcover != null ? scene.cloudcover / SENTINEL2.cloudCoverScale : null,
-    tile: scene?.tilename ?? null,
-  };
-}
 
 function Gauge({ label, value, gradient }) {
   const pct = value == null ? 0 : ((Math.max(-1, Math.min(1, value)) + 1) / 2) * 100;
@@ -71,47 +46,78 @@ function Gauge({ label, value, gradient }) {
   );
 }
 
+const TABS = [
+  { value: "timeline", label: <><LineChart className="h-3.5 w-3.5" /> Crop timeline</> },
+  { value: "pixel", label: <><Crosshair className="h-3.5 w-3.5" /> Pixel</> },
+];
+
+const sameSpot = (a, b) => a && b && Math.abs(a.lon - b.lon) < 1e-7 && Math.abs(a.lat - b.lat) < 1e-7;
+
+/** Inspect a clicked spot: crop-health timeline or a single pixel (both from Planetary Computer L2A). */
 export function InspectPanel() {
   const view = useMapView();
+  const [tab, setTab] = useState("timeline");
+  const [point, setPoint] = useState(null); // ArcGIS Point of the last click
   const [state, setState] = useState({ status: "idle" });
   const abortRef = useRef(null);
 
+  // Map click → remember the point + drop a marker
   useEffect(() => {
     if (!view) return;
     const container = view.container;
     if (container) container.style.cursor = "crosshair";
-
-    const handle = view.on("click", async (e) => {
+    const handle = view.on("click", (e) => {
       e.stopPropagation();
-      const point = e.mapPoint;
-      abortRef.current?.abort();
-      const ctrl = (abortRef.current = new AbortController());
-
+      const p = e.mapPoint;
       markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "inspect"));
       markerLayer.add(
         new Graphic({
-          geometry: point,
+          geometry: p,
           attributes: { kind: "inspect" },
           symbol: { type: "simple-marker", style: "circle", size: 14, color: [0, 0, 0, 0], outline: { color: [110, 231, 183, 1], width: 2.5 } },
         }),
       );
-      setState({ status: "loading", point });
-      try {
-        const data = await inspect(point, ctrl.signal);
-        if (!ctrl.signal.aborted) setState({ status: data.empty ? "empty" : "done", point, data });
-      } catch (err) {
-        if (err?.name !== "AbortError") setState({ status: "error", point });
-      }
+      setPoint(p);
     });
-
     return () => {
       handle.remove();
       abortRef.current?.abort();
+      cancelTimeseries();
       if (container) container.style.cursor = "";
       markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "inspect"));
     };
   }, [view]);
 
+  // Pixel tab: one light Planetary Computer read for the date the map is showing (cached; no Esri identify)
+  const scene = useAppStore((s) => s.scene);
+  const seasonId = useAppStore((s) => s.seasonId);
+  useEffect(() => {
+    if (tab !== "pixel" || !point) return;
+    abortRef.current?.abort();
+    const ctrl = (abortRef.current = new AbortController());
+    setState({ status: "loading", point });
+    readPixel({ lon: point.longitude, lat: point.latitude }, { scene, seasonId }, ctrl.signal)
+      .then((data) => !ctrl.signal.aborted && setState({ status: data.empty ? "empty" : "done", point, data }))
+      .catch((err) => !ctrl.signal.aborted && err?.name !== "AbortError" && setState({ status: "error", point }));
+    return () => ctrl.abort();
+  }, [tab, point, scene, seasonId]);
+
+  // Timeline tab: load the series for a new spot
+  useEffect(() => {
+    if (tab !== "timeline" || !point) return;
+    const loc = { lon: point.longitude, lat: point.latitude };
+    if (!sameSpot(useTimeseriesStore.getState().location, loc)) loadTimeseries(loc);
+  }, [tab, point]);
+
+  return (
+    <div className="space-y-5">
+      <Segmented options={TABS} value={tab} onChange={setTab} size="md" className="w-full [&>button]:flex-1" />
+      {tab === "timeline" ? <CropTimeline point={point} /> : <PixelView state={state} />}
+    </div>
+  );
+}
+
+function PixelView({ state }) {
   const { status, point, data } = state;
   const cls = data?.ndvi != null ? classify(data.ndvi) : null;
 
@@ -141,12 +147,12 @@ export function InspectPanel() {
         )}
         {status === "empty" && (
           <motion.p key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-white/60">
-            No Sentinel-2 data here for the selected season. Try another spot or switch to "Latest clear view".
+            No clear Sentinel-2 pass found here for this period. Try another spot or switch to "Latest clear view".
           </motion.p>
         )}
         {status === "error" && (
           <motion.p key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-red-300">
-            Couldn't read this pixel. The imagery service may be busy, so try again.
+            Couldn't read this pixel. The data service may be busy, so try again.
           </motion.p>
         )}
         {status === "done" && data && (
@@ -168,10 +174,10 @@ export function InspectPanel() {
 
             <PanelSection title="Spectral signature">
               <div className="flex h-24 items-end gap-1">
-                {SENTINEL2.bands.map((band, i) => {
+                {data.bands.map((band, i) => {
                   const v = Math.max(0, data.reflectance[i] ?? 0);
                   return (
-                    <div key={band.id} className="group relative flex flex-1 flex-col items-center gap-1">
+                    <div key={band.id} className="group relative flex h-full flex-1 flex-col items-center justify-end">
                       <motion.div
                         initial={{ height: 0 }}
                         animate={{ height: `${Math.min(100, v * 160)}%` }}
@@ -185,13 +191,13 @@ export function InspectPanel() {
                 })}
               </div>
               <div className="flex gap-1">
-                {SENTINEL2.bands.map((band) => (
+                {data.bands.map((band) => (
                   <span key={band.id} className="flex-1 text-center font-mono text-[8px] text-white/40">
-                    {band.id.replace("B", "")}
+                    {band.id.replace(/^B0?/, "")}
                   </span>
                 ))}
               </div>
-              <p className="text-[10px] text-white/40">Top-of-atmosphere reflectance per band (hover a bar for details).</p>
+              <p className="text-[10px] text-white/40">Surface reflectance per band (hover a bar for details).</p>
             </PanelSection>
 
             <PanelSection title="Scene">
@@ -205,15 +211,18 @@ export function InspectPanel() {
                   <span className="text-white/80">{data.cloud == null ? "—" : `${Math.round(data.cloud * 100)}% cloud`}</span>
                 </div>
               </div>
-              {data.tile && <p className="font-mono text-[10px] text-white/35">Tile {data.tile}</p>}
+              <p className={`text-[11px] ${data.clear ? "text-leaf-300/80" : "text-sun-400"}`}>
+                Pixel classified as: {data.sclLabel.toLowerCase()}
+                {!data.clear && " (values may be unreliable)"}
+              </p>
             </PanelSection>
           </motion.div>
         )}
       </AnimatePresence>
 
       <Hint icon={MousePointerClick}>
-        Values are estimates from Level-1C imagery (not atmospherically corrected). Coming soon: a crop-health timeline for this
-        exact spot across the whole season.
+        Reads the pass the map is showing: the locked date, the selected season's clearest pass, or the latest clear one.
+        Values are Level-2A surface reflectance from Planetary Computer, and repeat clicks on the same spot are instant.
       </Hint>
     </div>
   );

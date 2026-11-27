@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { watch, when } from "@arcgis/core/core/reactiveUtils.js";
 import RasterFunction from "@arcgis/core/layers/support/RasterFunction.js";
 import Theme from "@arcgis/core/views/Theme.js";
-import { fadeLayer, s2Layer } from "./engine";
+import { fadeLayer, map, s2Layer } from "./engine";
 import { useAppStore } from "@/store/useAppStore";
 import { getPreset } from "@/config/sentinel2";
 import { getAvailableSeasons, seasonMosaicRule } from "@/config/seasons";
@@ -17,8 +17,9 @@ export function useMapSync(view) {
   const seasonId = useAppStore((s) => s.seasonId);
   const activeTool = useAppStore((s) => s.activeTool);
   const phase = useAppStore((s) => s.phase);
-  const imageryVisible = useAppStore((s) => s.imageryVisible);
-  const sceneOid = useAppStore((s) => s.scene?.oid ?? null);
+  const sceneOid = useAppStore((s) => (s.scene?.source === "esri" ? s.scene.oid : null));
+  // A Planetary Computer pass (chart pick / compare) replaces the Esri layer while it's on the map
+  const esriOn = useAppStore((s) => s.imageryVisible && !s.pcOnMap);
 
   // One-time view setup
   useEffect(() => {
@@ -35,21 +36,26 @@ export function useMapSync(view) {
 
   // Opacity (only once the intro has faded the layer in, and while visible)
   useEffect(() => {
-    if (phase === "ready" && useAppStore.getState().imageryVisible) s2Layer.opacity = opacity;
+    if (phase === "ready" && esriOn) s2Layer.opacity = opacity;
   }, [opacity, phase]);
 
-  // Imagery on/off (basemap-only mode), faded
+  // Imagery on/off (basemap-only mode, or a Planetary Computer pass on top).
+  // Off = the layer is removed from the map after a short fade (not just hidden), so it makes no requests.
   useEffect(() => {
     if (phase !== "ready") return;
-    if (imageryVisible) {
-      s2Layer.visible = true;
+    if (esriOn) {
+      if (!map.layers.includes(s2Layer)) {
+        s2Layer.opacity = 0;
+        map.add(s2Layer, 0); // bottom of the operational layers, under any Planetary Computer pass
+      }
       fadeLayer(s2Layer, useAppStore.getState().opacity, 350);
     } else {
       fadeLayer(s2Layer, 0, 350).then(() => {
-        if (!useAppStore.getState().imageryVisible) s2Layer.visible = false;
+        const s = useAppStore.getState();
+        if (!s.imageryVisible || s.pcOnMap) map.remove(s2Layer);
       });
     }
-  }, [imageryVisible, phase]);
+  }, [esriOn, phase]);
 
   // Mosaic rule: a locked scene wins; otherwise the season's best-scene rule
   useEffect(() => {
@@ -61,12 +67,23 @@ export function useMapSync(view) {
     s2Layer.mosaicRule = seasonMosaicRule(season);
   }, [seasonId, sceneOid]);
 
-  // Keep the visual centre honest when the side panel covers part of the map
+  // Padding keeps goTo/zoom targets centred in the part of the map the side panel doesn't cover.
+  // Changing padding normally re-centres the map (it jumps sideways when the panel opens/closes),
+  // so we re-centre on whatever is already under the new padded centre: the imagery stays put.
   useEffect(() => {
     if (!view) return;
     const desktop = window.matchMedia("(min-width: 768px)").matches;
     const left = desktop ? RAIL_WIDTH + (activeTool ? PANEL_WIDTH + 12 : 0) : 0;
-    view.padding = { left, top: desktop ? 64 : 56, right: 0, bottom: desktop ? 36 : 0 };
+    const padding = { left, top: desktop ? 64 : 56, right: 0, bottom: desktop ? 36 : 0 };
+    const keepStill = view.ready && view.width > 0 && !view.animation;
+    const center = keepStill
+      ? view.toMap({
+          x: padding.left + (view.width - padding.left - padding.right) / 2,
+          y: padding.top + (view.height - padding.top - padding.bottom) / 2,
+        })
+      : null;
+    view.padding = padding;
+    if (center) view.center = center;
   }, [view, activeTool]);
 
   // Cursor readout (throttled to animation frames) + zoom + imagery loading state
@@ -87,9 +104,19 @@ export function useMapSync(view) {
     const leave = view.on("pointer-leave", () => setCursor(null));
     const zoomHandle = watch(() => view.zoom, (z) => setZoom(z), { initial: true });
 
+    // The layer view is recreated each time the layer is added back, so follow create/destroy
     let updatingHandle;
-    view.whenLayerView(s2Layer).then((lv) => {
+    const track = (lv) => {
+      updatingHandle?.remove();
       updatingHandle = watch(() => lv.updating, (u) => setImageryLoading(u), { initial: true });
+    };
+    view.whenLayerView(s2Layer).then(track, () => {});
+    const created = view.on("layerview-create", (e) => e.layer === s2Layer && track(e.layerView));
+    const destroyed = view.on("layerview-destroy", (e) => {
+      if (e.layer !== s2Layer) return;
+      updatingHandle?.remove();
+      updatingHandle = null;
+      setImageryLoading(false);
     });
 
     return () => {
@@ -98,6 +125,8 @@ export function useMapSync(view) {
       leave.remove();
       zoomHandle.remove();
       updatingHandle?.remove();
+      created.remove();
+      destroyed.remove();
     };
   }, [view]);
 }

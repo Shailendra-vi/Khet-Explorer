@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
-import { CircleHelp, Compass, Eye, EyeOff, Satellite } from "lucide-react";
+import { CircleHelp, Compass, Eye, EyeOff, Satellite, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useAppStore } from "@/store/useAppStore";
-import { getPreset } from "@/config/sentinel2";
+import { getPreset, MIN_IMAGERY_ZOOM } from "@/config/sentinel2";
 
 export function TopBar() {
   const phase = useAppStore((s) => s.phase);
@@ -15,7 +15,10 @@ export function TopBar() {
   const imageryLoading = useAppStore((s) => s.imageryLoading);
   const imageryVisible = useAppStore((s) => s.imageryVisible);
   const toggleImagery = useAppStore((s) => s.toggleImagery);
-  const scene = useAppStore((s) => s.scene);
+  const compare = useAppStore((s) => s.compare);
+  const scene = useAppStore((s) => s.scene ?? s.compare?.left);
+  const clearScene = useAppStore((s) => s.clearScene);
+  const zoomedOut = useAppStore((s) => s.zoom != null && s.zoom < MIN_IMAGERY_ZOOM - 0.01);
   const visible = phase !== "loading";
 
   return (
@@ -39,23 +42,36 @@ export function TopBar() {
       >
         <span className="relative flex h-2 w-2">
           {imageryLoading && imageryVisible && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf-400 opacity-60" />}
-          <span className={cn("relative inline-flex h-2 w-2 rounded-full transition-colors", imageryVisible ? "bg-leaf-400" : "bg-white/25")} />
+          <span className={cn("relative inline-flex h-2 w-2 rounded-full transition-colors", !imageryVisible ? "bg-white/25" : zoomedOut ? "bg-sun-400" : "bg-leaf-400")} />
         </span>
         <Satellite className={cn("h-3.5 w-3.5 transition-colors", imageryVisible ? "text-teal-glow" : "text-white/35")} />
         <span className={cn("font-medium transition-colors", imageryVisible ? "text-white" : "text-white/45 line-through decoration-white/30")}>Sentinel-2</span>
         <span className="text-white/30">·</span>
-        <span className={cn(!imageryVisible && "text-white/40")}>{imageryVisible ? getPreset(presetId).label : "Basemap only"}</span>
-        {scene && imageryVisible && (
+        <span className={cn((!imageryVisible || zoomedOut) && "text-white/40")}>
+          {!imageryVisible ? "Basemap only" : zoomedOut ? "Zoom in to load" : getPreset(presetId).label}
+        </span>
+        {(scene || compare?.left) && imageryVisible && (
           <>
             <span className="text-white/30">·</span>
-            <span className="rounded-full bg-sun-400/15 px-2 py-0.5 font-medium text-sun-400">{formatDate(scene.date)}</span>
+            <span className="flex items-center gap-1 rounded-full bg-sun-400/15 py-0.5 pl-2 pr-0.5 font-medium text-sun-400">
+              {compare?.left && compare?.right ? `${formatDate(compare.left.date)} ↔ ${formatDate(compare.right.date)}` : formatDate(scene.date)}
+              <Tooltip label="Back to current imagery" side="bottom">
+                <button
+                  onClick={clearScene}
+                  aria-label="Back to current imagery"
+                  className="grid h-4 w-4 place-items-center rounded-full outline-none hover:bg-sun-400/25 focus-visible:ring-2 focus-visible:ring-teal-glow"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </Tooltip>
+            </span>
           </>
         )}
-        <Tooltip label={imageryVisible ? "Hide imagery (basemap only)" : "Show imagery"} shortcut="V" side="bottom">
+        <Tooltip label={imageryVisible ? "Remove imagery (basemap only)" : "Show imagery"} shortcut="V" side="bottom">
           <button
             onClick={toggleImagery}
             aria-pressed={!imageryVisible}
-            aria-label={imageryVisible ? "Hide Sentinel-2 imagery" : "Show Sentinel-2 imagery"}
+            aria-label={imageryVisible ? "Remove Sentinel-2 imagery from the map" : "Show Sentinel-2 imagery"}
             className={cn(
               "ml-1 grid h-8 w-8 place-items-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-teal-glow",
               imageryVisible ? "text-white/70 hover:bg-white/10 hover:text-white" : "bg-white/10 text-sun-400 hover:bg-white/15",

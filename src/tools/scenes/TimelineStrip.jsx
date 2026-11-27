@@ -228,7 +228,7 @@ export function TimelineStrip({ boundsRef }) {
           </div>
 
           {/* body */}
-          <div className="relative px-4 pb-2 pt-3">
+          <div className="relative px-4 pb-1 pt-3">
             {status === "zoom" ? (
               <div className="flex h-[72px] items-center justify-center gap-3 text-xs text-white/60">
                 Scenes are listed for the map centre at field level.
@@ -254,25 +254,33 @@ export function TimelineStrip({ boundsRef }) {
               <Track scenes={scenes} filter={filter} selected={selected?.name} onHover={setHover} />
             )}
 
-            {/* hover / selected readout */}
-            <AnimatePresence>
-              {(tip || selected) && scenes.length > 0 && (
-                <motion.div
-                  key={(tip ?? selected).name}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12 }}
-                  className="pointer-events-none absolute -top-9 right-3 flex items-center gap-2 rounded-lg bg-ink-950/95 px-2.5 py-1 text-[11px] text-white shadow-panel"
-                >
-                  <span className={cn("h-1.5 w-1.5 rounded-full", !tip && "bg-sun-400")} style={tip ? { background: cloudColor(tip.cloud) } : undefined} />
-                  <span className="font-medium">{formatDate((tip ?? selected).date)}</span>
-                  <span className="text-white/50">{Math.round((tip ?? selected).cloud * 100)}% cloud</span>
-                  <span className="font-mono text-white/40">{(tip ?? selected).satellite}</span>
-                  {!tip && <span className="text-sun-400">· on map</span>}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* hover / selected readout: its own row under the track, so it never covers the header */}
+            {scenes.length > 0 && status !== "zoom" && status !== "error" && (
+              <div className="flex h-6 items-center text-[11px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  {tip || selected ? (
+                    <motion.div
+                      key={(tip ?? selected).name ?? (tip ?? selected).id}
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.12 }}
+                      className="flex items-center gap-2 text-white"
+                    >
+                      <span className={cn("h-1.5 w-1.5 rounded-full", !tip && "bg-sun-400")} style={tip ? { background: cloudColor(tip.cloud) } : undefined} />
+                      <span className="font-medium">{formatDate((tip ?? selected).date)}</span>
+                      <span className="text-white/50">{Math.round((tip ?? selected).cloud * 100)}% cloud</span>
+                      {(tip ?? selected).satellite && <span className="font-mono text-white/40">{(tip ?? selected).satellite}</span>}
+                      {!tip && <span className="text-sun-400">· on map</span>}
+                    </motion.div>
+                  ) : (
+                    <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-white/35">
+                      Hover a pass for its date · click to show it on the map · ← → to step
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         </motion.section>
       )}

@@ -43,17 +43,47 @@ export const useAppStore = create((set, get) => ({
   setOpacity: (opacity) => set({ opacity }),
   // Choosing a season returns to the automatic mosaic (unlocks any selected scene).
   seasonId: "latest",
-  setSeason: (seasonId) => set({ seasonId, scene: null }),
+  setSeason: (seasonId) => set({ seasonId, scene: null, compare: null }),
 
   // Show/hide the Sentinel-2 layer (basemap-only mode)
   imageryVisible: true,
   toggleImagery: () => set((s) => ({ imageryVisible: !s.imageryVisible })),
 
-  // A single locked Sentinel-2 scene (null = automatic mosaic).
-  // { oid, name, date, cloud, tile, satellite } — never persist oid (it changes daily).
+  // A single locked Sentinel-2 pass (null = automatic season mosaic, i.e. "current imagery").
+  //  source "esri": from the scene list → { oid, name, date, cloud, tile, satellite } (never persist oid; it changes daily)
+  //  source "pc":   from the crop timeline → a Planetary Computer item { id, date, cloud, baseline, bbox }
   scene: null,
-  selectScene: (scene) => set({ scene, imageryVisible: true }),
-  clearScene: () => set({ scene: null }),
+  selectScene: (scene) => set({ scene: { source: "esri", ...scene }, compare: null, imageryVisible: true }),
+  showPcImage: (item) => set({ scene: { source: "pc", ...item }, compare: null, imageryVisible: true }),
+  clearScene: () => set({ scene: null, compare: null }),
+  // True once a Planetary Computer image has loaded on the map (the Esri layer then fades out).
+  pcOnMap: false,
+
+  // Split compare of two Planetary Computer passes. `target` = the side the next chart click fills.
+  // { left: item | null, right: item | null, target: "left" | "right" }
+  compare: null,
+  startCompare: () =>
+    set((s) => {
+      const left = s.scene?.source === "pc" ? s.scene : null;
+      return { compare: { left, right: null, target: left ? "right" : "left" }, imageryVisible: true };
+    }),
+  setCompareSide: (item) =>
+    set((s) => {
+      if (!s.compare) return {};
+      const { target } = s.compare;
+      const other = target === "left" ? "right" : "left";
+      const next = { ...s.compare, [target]: item };
+      if (!next[other]) next.target = other; // fill the empty side next
+      return { compare: next, imageryVisible: true };
+    }),
+  setCompareTarget: (target) => set((s) => (s.compare ? { compare: { ...s.compare, target } } : {})),
+  swapCompare: () => set((s) => (s.compare ? { compare: { ...s.compare, left: s.compare.right, right: s.compare.left } } : {})),
+  // Leave split view but keep showing one of the two dates
+  exitCompare: () =>
+    set((s) => {
+      const keep = s.compare?.left ?? s.compare?.right;
+      return { compare: null, scene: keep ? { ...keep, source: "pc" } : s.scene };
+    }),
 
   // Scene timeline
   timelineOpen: false,

@@ -6,6 +6,9 @@ import { MapHost } from "@/map/MapHost";
 import { MapContext } from "@/map/MapContext";
 import { useMapSync } from "@/map/useMapSync";
 import { useIntro } from "@/map/useIntro";
+import { usePcImagery } from "@/map/pcImagery";
+import { CompareDivider } from "@/components/layout/CompareDivider";
+import { ZoomHint } from "@/components/layout/ZoomHint";
 import { useAppStore } from "@/store/useAppStore";
 import { Splash } from "@/components/welcome/Splash";
 import { WelcomeCard } from "@/components/welcome/WelcomeCard";
@@ -29,6 +32,7 @@ export function App() {
   useIntro(ctx.view);
   useSceneQuery(ctx.view);
   useSceneFootprint();
+  usePcImagery(ctx.view);
 
   return (
     <MapContext.Provider value={value}>
@@ -46,7 +50,10 @@ export function App() {
         {/* Vignette keeps floating UI legible over bright imagery */}
         <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(120%_90%_at_50%_50%,transparent_55%,rgba(7,9,13,0.55)_100%)]" />
 
+        <CompareDivider />
+
         <TopBar />
+        <ZoomHint />
         <ToolRail />
         <SidePanel />
         <MapControls />

@@ -7,7 +7,7 @@ import TileLayer from "@arcgis/core/layers/TileLayer.js";
 import ImageryLayer from "@arcgis/core/layers/ImageryLayer.js";
 import RasterFunction from "@arcgis/core/layers/support/RasterFunction.js";
 import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
-import { SENTINEL2, getPreset } from "@/config/sentinel2";
+import { IMAGERY_MIN_SCALE, SENTINEL2, getPreset } from "@/config/sentinel2";
 import { prefersReducedMotion } from "@/lib/utils";
 
 const basemap = new Basemap({
@@ -34,6 +34,7 @@ export const s2Layer = new ImageryLayer({
   url: SENTINEL2.url,
   format: "jpgpng",
   opacity: 0, // faded in after the intro flight
+  minScale: IMAGERY_MIN_SCALE, // no requests while zoomed out (see MIN_IMAGERY_ZOOM)
   rasterFunction: new RasterFunction({ functionName: getPreset("natural").rasterFunction }),
 });
 

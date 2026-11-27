@@ -12,7 +12,7 @@ const STEPS = [
   {
     target: "layer-chip",
     title: "What you're looking at",
-    body: "Live Sentinel-2 imagery at 10 m per pixel. The dot pulses while imagery streams in. The eye button (or V) hides it to show the plain basemap.",
+    body: "Live Sentinel-2 imagery at 10 m per pixel, loaded once you zoom in to district level. The dot pulses while imagery streams in. The eye button (or V) removes it to show the plain basemap.",
   },
   {
     target: "status",

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { House, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
 import { watch } from "@arcgis/core/core/reactiveUtils.js";
 import Graphic from "@arcgis/core/Graphic.js";
+import Point from "@arcgis/core/geometry/Point.js";
 import { useMapView } from "@/map/MapContext";
 import { flyTo, markerLayer } from "@/map/engine";
 import { INDIA_HOME } from "@/config/regions";
@@ -45,28 +46,43 @@ export function MapControls() {
     return () => h.remove();
   }, [view]);
 
+  const showMe = ({ coords }) => {
+    setLocating(false);
+    // A real Point instance: goTo doesn't reliably autocast a plain { type: "point" } object
+    const point = new Point({ longitude: coords.longitude, latitude: coords.latitude });
+    markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "locate"));
+    markerLayer.add(
+      new Graphic({
+        geometry: point,
+        attributes: { kind: "locate" },
+        symbol: { type: "simple-marker", color: [34, 211, 238, 1], size: 12, outline: { color: [255, 255, 255, 1], width: 2.5 } },
+      }),
+    );
+    flyTo(view, { center: point, zoom: 14 }, { duration: 1600 });
+  };
+
   const locate = () => {
     if (!navigator.geolocation) return showToast("Location isn't available in this browser.", "warn");
+    if (!window.isSecureContext) return showToast("Location needs a secure page (https or localhost).", "warn");
     setLocating(true);
+    const fail = (err) => {
+      setLocating(false);
+      const msg =
+        err?.code === 1
+          ? "Location permission is blocked for this site. Allow it in the browser's address bar, then try again."
+          : err?.code === 3
+            ? "Finding your location took too long. Try again."
+            : "Couldn't get your location. Is location turned on in your device settings?";
+      showToast(msg, "warn");
+    };
+    // Precise first (phones: GPS); on timeout/unavailable fall back to Wi-Fi/IP location (laptops often have no GPS)
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false);
-        const point = { type: "point", longitude: coords.longitude, latitude: coords.latitude };
-        markerLayer.graphics.removeMany(markerLayer.graphics.filter((g) => g.attributes?.kind === "locate"));
-        markerLayer.add(
-          new Graphic({
-            geometry: point,
-            attributes: { kind: "locate" },
-            symbol: { type: "simple-marker", color: [34, 211, 238, 1], size: 12, outline: { color: [255, 255, 255, 1], width: 2.5 } },
-          }),
-        );
-        flyTo(view, { target: point, zoom: 14 }, { duration: 1600 });
+      showMe,
+      (err) => {
+        if (err.code === 1) return fail(err);
+        navigator.geolocation.getCurrentPosition(showMe, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
       },
-      () => {
-        setLocating(false);
-        showToast("Couldn't get your location — permission denied or unavailable.", "warn");
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
     );
   };
 

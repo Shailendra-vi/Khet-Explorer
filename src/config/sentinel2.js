@@ -101,3 +101,13 @@ export const INDEX_PRESETS = [
 
 export const ALL_PRESETS = [...IMAGERY_PRESETS, ...INDEX_PRESETS];
 export const getPreset = (id) => ALL_PRESETS.find((p) => p.id === id) ?? IMAGERY_PRESETS[0];
+
+/**
+ * Sentinel-2 is only requested from this zoom in (~300 m per screen pixel, a few districts across).
+ * Further out the layers are out of scale range, so the SDK makes no imagery requests at all.
+ */
+export const MIN_IMAGERY_ZOOM = 9;
+/** Web Mercator map scale at a zoom level (96 dpi, 256 px tiles). */
+export const scaleAtZoom = (zoom) => 591657527.591555 / 2 ** zoom;
+/** Layer minScale for MIN_IMAGERY_ZOOM (tiny tolerance so zoom 9.0 exactly still draws). */
+export const IMAGERY_MIN_SCALE = scaleAtZoom(MIN_IMAGERY_ZOOM) * 1.001;
