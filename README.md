@@ -8,15 +8,17 @@
 - **Imagery presets**: Natural colour, Agriculture (B11·B8·B2), Colour infrared and Short-wave infrared.
 - **Crop health indices**: NDVI (vegetation vigour) and NDMI (crop moisture), each with a colour legend.
 - **Crop seasons**: shows the clearest scene closest to the peak of Kharif, Rabi or Zaid, or the latest cloud-free view.
+- **Scenes & dates**: every Sentinel-2 pass over the map centre in the last ~14 months, shown as a draggable timeline over the map or as a list. Filter by season and cloud cover, step through dates with the arrow keys, and lock the map to one real pass with its footprint and details.
+- **Basemap-only mode**: hide the satellite imagery with one click or the `V` key.
 - **Draw**: outline fields as polygons, rectangles or circles, or add lines and points. Areas are labelled live in hectares, acres or km².
 - **Measure**: distance and area, measured on the Earth's curved surface.
 - **Inspect pixel**: click anywhere to get NDVI and NDMI values, a crop-health label, all 13 band values, and the scene's date and cloud cover.
 - **Map controls**: zoom, back to India, my location, a compass, live cursor coordinates and the current ground resolution.
-- **Responsive**: the side panel becomes a swipeable bottom sheet on phones. Keyboard shortcuts `1`–`5` open the tools and `Esc` closes them.
+- **Responsive**: the side panel becomes a swipeable bottom sheet on phones. Keyboard shortcuts `1`–`6` open the tools, `V` toggles the imagery and `Esc` closes the panel.
 
 ### Planned
 
-- Scene finder with a date timeline and cloud filter
+- Crop-health (NDVI) timeline for any clicked field
 - Swipe to compare two dates
 - Crop-health statistics and charts for a selected area, by season or year
 - AI assistant for plain-language questions about the map and the data
@@ -63,7 +65,7 @@ src/
   config/               Sentinel-2 service and presets, India regions, crop seasons
   map/                  map engine (layers), MapHost, intro sequence, map/state sync
   store/                Zustand app store
-  tools/                imagery, indices, draw, measure, inspect (panel + logic each)
+  tools/                imagery, scenes, indices, draw, measure, inspect (panel + logic each)
   components/
     layout/             TopBar, ToolRail, SidePanel, MapControls, StatusBar, Toast
     welcome/            Splash, WelcomeCard, Tour, RegionCard

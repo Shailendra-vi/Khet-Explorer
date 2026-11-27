@@ -51,8 +51,12 @@ export const map = new ArcGISMap({
   layers: [s2Layer, sketchLayer, labelLayer, markerLayer],
 });
 
-/** Smoothly animate a layer's opacity. Returns a promise that resolves when done. */
+const fadeTokens = new WeakMap();
+
+/** Smoothly animate a layer's opacity. A newer fade on the same layer cancels the older one. */
 export function fadeLayer(layer, to, duration = 900) {
+  const token = {};
+  fadeTokens.set(layer, token);
   if (prefersReducedMotion() || duration <= 0) {
     layer.opacity = to;
     return Promise.resolve();
@@ -61,6 +65,7 @@ export function fadeLayer(layer, to, duration = 900) {
   const t0 = performance.now();
   return new Promise((resolve) => {
     const step = (t) => {
+      if (fadeTokens.get(layer) !== token) return resolve(); // superseded
       const k = Math.min(1, (t - t0) / duration);
       const eased = 1 - Math.pow(1 - k, 3);
       layer.opacity = from + (to - from) * eased;

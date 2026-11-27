@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { TimelineStrip } from "@/tools/scenes/TimelineStrip";
+import { useSceneFootprint, useSceneQuery } from "@/tools/scenes/scenes";
 import { motion } from "motion/react";
 import { MapHost } from "@/map/MapHost";
 import { MapContext } from "@/map/MapContext";
@@ -21,12 +23,16 @@ export function App() {
   const phase = useAppStore((s) => s.phase);
   const value = useMemo(() => ctx, [ctx]);
 
+  const boundsRef = useRef(null);
+
   useMapSync(ctx.view);
   useIntro(ctx.view);
+  useSceneQuery(ctx.view);
+  useSceneFootprint();
 
   return (
-    <MapContext.Provider value={value}>``
-      <main className="relative h-dvh w-full overflow-hidden bg-ink-950">
+    <MapContext.Provider value={value}>
+      <main ref={boundsRef} className="relative h-dvh w-full overflow-hidden bg-ink-950">
         {/* Map: blurred and slightly zoomed until the intro reveals it */}
         <motion.div
           className="absolute inset-0"
@@ -45,6 +51,7 @@ export function App() {
         <SidePanel />
         <MapControls />
         <StatusBar />
+        <TimelineStrip boundsRef={boundsRef} />
         <RegionCard />
         <WelcomeCard />
         <Toast />

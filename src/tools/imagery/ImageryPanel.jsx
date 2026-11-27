@@ -42,6 +42,8 @@ export function ImageryPanel() {
   const setPreset = useAppStore((s) => s.setPreset);
   const opacity = useAppStore((s) => s.opacity);
   const setOpacity = useAppStore((s) => s.setOpacity);
+  const imageryVisible = useAppStore((s) => s.imageryVisible);
+  const toggleImagery = useAppStore((s) => s.toggleImagery);
   const seasonId = useAppStore((s) => s.seasonId);
   const setSeason = useAppStore((s) => s.setSeason);
   const active = IMAGERY_PRESETS.find((p) => p.id === presetId);
@@ -87,6 +89,24 @@ export function ImageryPanel() {
       </PanelSection>
 
       <PanelSection title="Display">
+        <button
+          role="switch"
+          aria-checked={imageryVisible}
+          onClick={toggleImagery}
+          className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left outline-none ring-1 ring-white/[0.08] transition hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-teal-glow"
+        >
+          <span>
+            <span className="block text-[13px] font-medium text-white">Show Sentinel-2 imagery</span>
+            <span className="block text-[11px] text-white/45">Turn off for basemap only · shortcut V</span>
+          </span>
+          <span className={cn("relative h-6 w-11 rounded-full transition-colors", imageryVisible ? "bg-leaf-400" : "bg-white/15")}>
+            <motion.span
+              className="absolute top-1 h-4 w-4 rounded-full bg-white shadow"
+              animate={{ left: imageryVisible ? 24 : 4 }}
+              transition={{ type: "spring", stiffness: 500, damping: 32 }}
+            />
+          </span>
+        </button>
         <Slider label="Imagery opacity" value={opacity} onChange={setOpacity} format={(v) => `${Math.round(v * 100)}%`} />
       </PanelSection>
 

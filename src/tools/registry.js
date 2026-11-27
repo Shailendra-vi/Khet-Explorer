@@ -1,5 +1,6 @@
-import { Crosshair, Layers, Leaf, PenTool, Ruler, SplitSquareHorizontal, Sparkles } from "lucide-react";
+import { CalendarSearch, Crosshair, Layers, Leaf, PenTool, Ruler, SplitSquareHorizontal, Sparkles } from "lucide-react";
 import { ImageryPanel } from "./imagery/ImageryPanel";
+import { ScenesPanel } from "./scenes/ScenesPanel";
 import { IndicesPanel } from "./indices/IndicesPanel";
 import { DrawPanel } from "./draw/DrawPanel";
 import { MeasurePanel } from "./measure/MeasurePanel";
@@ -16,10 +17,19 @@ export const TOOLS = [
     Panel: ImageryPanel,
   },
   {
+    id: "scenes",
+    label: "Scenes & dates",
+    icon: CalendarSearch,
+    shortcut: "2",
+    title: "Scenes & dates",
+    description: "Every satellite pass over this spot. Pick a real date.",
+    Panel: ScenesPanel,
+  },
+  {
     id: "indices",
     label: "Crop indices",
     icon: Leaf,
-    shortcut: "2",
+    shortcut: "3",
     title: "Crop health indices",
     description: "Colour the land by vegetation vigour or moisture.",
     Panel: IndicesPanel,
@@ -28,7 +38,7 @@ export const TOOLS = [
     id: "draw",
     label: "Draw",
     icon: PenTool,
-    shortcut: "3",
+    shortcut: "4",
     title: "Draw & mark fields",
     description: "Outline fields and regions; areas update live.",
     Panel: DrawPanel,
@@ -37,7 +47,7 @@ export const TOOLS = [
     id: "measure",
     label: "Measure",
     icon: Ruler,
-    shortcut: "4",
+    shortcut: "5",
     title: "Measure",
     description: "Distances and areas, in hectares or acres.",
     Panel: MeasurePanel,
@@ -46,7 +56,7 @@ export const TOOLS = [
     id: "inspect",
     label: "Inspect pixel",
     icon: Crosshair,
-    shortcut: "5",
+    shortcut: "6",
     title: "Inspect a pixel",
     description: "Click the map to read crop health at that spot.",
     Panel: InspectPanel,

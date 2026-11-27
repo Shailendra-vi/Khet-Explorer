@@ -54,6 +54,7 @@ export function ToolRail() {
       if (useAppStore.getState().tourStep != null) return;
       // Esc first cancels an in-progress sketch (handled by ArcGIS); only then closes the panel.
       if (e.key === "Escape") return useDrawStore.getState().creating ? undefined : setTool(null);
+      if (e.key === "v" || e.key === "V") return useAppStore.getState().toggleImagery();
       const tool = TOOLS.find((t) => t.shortcut === e.key && !t.soon);
       if (tool) toggleTool(tool.id);
     };

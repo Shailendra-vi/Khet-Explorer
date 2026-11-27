@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarRange, Check, ChevronUp, MousePointer2 } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
-import { formatLatLon } from "@/lib/format";
+import { formatDate, formatLatLon } from "@/lib/format";
 import { getAvailableSeasons, LATEST } from "@/config/seasons";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +28,11 @@ export function SeasonPicker({ placement = "up", className }) {
   const setSeason = useAppStore((s) => s.setSeason);
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const scene = useAppStore((s) => s.scene);
   const seasons = [LATEST, ...getAvailableSeasons()];
-  const current = seasons.find((s) => s.id === seasonId) ?? LATEST;
+  const found = seasons.find((s) => s.id === seasonId) ?? LATEST;
+  // A locked scene overrides the season mosaic; picking a season unlocks it.
+  const current = scene ? { ...found, id: "__scene", label: `Pass · ${formatDate(scene.date)}` } : found;
 
   useEffect(() => {
     if (!open) return;

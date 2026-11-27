@@ -7,12 +7,12 @@ const STEPS = [
   {
     target: "rail",
     title: "Your toolbox",
-    body: "Switch imagery, colour fields by crop health, draw your farm, measure land, or inspect a single pixel. Shortcut keys 1–5 work too.",
+    body: "Switch imagery, browse real satellite passes by date, colour fields by crop health, draw your farm, measure land, or inspect a pixel. Keys 1–6 work too.",
   },
   {
     target: "layer-chip",
     title: "What you're looking at",
-    body: "Live Sentinel-2 imagery at 10 m per pixel. The dot pulses while new imagery streams in.",
+    body: "Live Sentinel-2 imagery at 10 m per pixel. The dot pulses while imagery streams in. The eye button (or V) hides it to show the plain basemap.",
   },
   {
     target: "status",

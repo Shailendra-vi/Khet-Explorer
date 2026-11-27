@@ -5,7 +5,7 @@
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-const TEMPLATES = [
+export const TEMPLATES = [
   // startMonth is 0-based; season may cross the year boundary.
   { key: "kharif", name: "Kharif", hint: "Monsoon crops · rice, cotton, soybean", start: [5, 1], end: [9, 31], peak: [8, 15], maxCloud: 0.3 },
   { key: "rabi", name: "Rabi", hint: "Winter crops · wheat, mustard, gram", start: [10, 1], end: [3, 15], peak: [1, 1], maxCloud: 0.1, crossesYear: true },
@@ -41,6 +41,39 @@ export function getAvailableSeasons(now = new Date(), archiveMonths = 14) {
     }
   }
   return out.sort((a, b) => (a.start < b.start ? 1 : -1));
+}
+
+export const SEASON_COLORS = { kharif: "#38bdf8", rabi: "#fbbf24", zaid: "#f472b6" };
+
+/** Season windows (as Date ranges) overlapping [from, to], for timeline background bands. */
+export function getSeasonBands(from, to) {
+  const out = [];
+  for (let year = from.getFullYear() - 1; year <= to.getFullYear(); year++) {
+    for (const t of TEMPLATES) {
+      const start = new Date(year, t.start[0], t.start[1]);
+      const end = new Date(t.crossesYear ? year + 1 : year, t.end[0], t.end[1], 23, 59, 59);
+      if (end < from || start > to) continue;
+      out.push({
+        key: t.key,
+        name: t.name,
+        label: t.crossesYear ? `${t.name} ${String(year).slice(2)}–${String(year + 1).slice(2)}` : `${t.name} ${year}`,
+        start: start < from ? from : start,
+        end: end > to ? to : end,
+      });
+    }
+  }
+  return out;
+}
+
+/** Does a timestamp fall inside a season (by key: kharif/rabi/zaid) of any year? */
+export function inSeason(ms, key) {
+  const t = TEMPLATES.find((x) => x.key === key);
+  if (!t) return true;
+  const d = new Date(ms);
+  const m = d.getMonth() + d.getDate() / 32; // month with day fraction
+  const s = t.start[0] + t.start[1] / 32;
+  const e = t.end[0] + t.end[1] / 32;
+  return t.crossesYear ? m >= s || m <= e : m >= s && m <= e;
 }
 
 export const LATEST = { id: "latest", label: "Latest clear view", hint: "Best recent cloud-free pixels" };

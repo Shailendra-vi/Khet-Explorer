@@ -10,11 +10,12 @@ export function RegionCard() {
   const setRegion = useAppStore((s) => s.setRegion);
   const presetId = useAppStore((s) => s.presetId);
   const activeTool = useAppStore((s) => s.activeTool);
+  const timelineOpen = useAppStore((s) => s.timelineOpen);
   const region = REGIONS.find((r) => r.id === regionId);
 
   return (
     <AnimatePresence>
-      {region && !activeTool && (
+      {region && !activeTool && !timelineOpen && (
         <motion.div
           key={region.id}
           initial={{ opacity: 0, y: 20, scale: 0.97 }}

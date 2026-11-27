@@ -29,16 +29,42 @@ export const useAppStore = create((set, get) => ({
 
   // Tools
   activeTool: null, // "imagery" | "indices" | "draw" | "measure" | "inspect" | null
-  toggleTool: (id) => set((s) => ({ activeTool: s.activeTool === id ? null : id })),
-  setTool: (activeTool) => set({ activeTool }),
+  toggleTool: (id) =>
+    set((s) => {
+      const activeTool = s.activeTool === id ? null : id;
+      return { activeTool, timelineOpen: activeTool === "scenes" ? true : s.timelineOpen };
+    }),
+  setTool: (activeTool) => set((s) => ({ activeTool, timelineOpen: activeTool === "scenes" ? true : s.timelineOpen })),
 
   // Sentinel-2 rendering
   presetId: "natural",
   setPreset: (presetId) => set({ presetId }),
   opacity: 1,
   setOpacity: (opacity) => set({ opacity }),
+  // Choosing a season returns to the automatic mosaic (unlocks any selected scene).
   seasonId: "latest",
-  setSeason: (seasonId) => set({ seasonId }),
+  setSeason: (seasonId) => set({ seasonId, scene: null }),
+
+  // Show/hide the Sentinel-2 layer (basemap-only mode)
+  imageryVisible: true,
+  toggleImagery: () => set((s) => ({ imageryVisible: !s.imageryVisible })),
+
+  // A single locked Sentinel-2 scene (null = automatic mosaic).
+  // { oid, name, date, cloud, tile, satellite } — never persist oid (it changes daily).
+  scene: null,
+  selectScene: (scene) => set({ scene, imageryVisible: true }),
+  clearScene: () => set({ scene: null }),
+
+  // Scene timeline
+  timelineOpen: false,
+  setTimelineOpen: (timelineOpen) => set({ timelineOpen }),
+  timelineView: safeStorage("khet.timelineView") === "list" ? "list" : "strip",
+  setTimelineView: (timelineView) => {
+    safeStorage("khet.timelineView", timelineView);
+    set({ timelineView, timelineOpen: true });
+  },
+  sceneFilter: { maxCloud: 0.3, season: "all" },
+  setSceneFilter: (patch) => set((s) => ({ sceneFilter: { ...s.sceneFilter, ...patch } })),
   imageryLoading: false,
   setImageryLoading: (imageryLoading) => set({ imageryLoading }),
 
