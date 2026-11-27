@@ -59,6 +59,8 @@ export function getSeasonBands(from, to) {
         label: t.crossesYear ? `${t.name} ${String(year).slice(2)}–${String(year + 1).slice(2)}` : `${t.name} ${year}`,
         start: start < from ? from : start,
         end: end > to ? to : end,
+        fullStart: start, // unclipped season dates
+        fullEnd: end,
       });
     }
   }

@@ -9,11 +9,12 @@ import { cn } from "@/lib/utils";
 import { SEASON_COLORS } from "@/config/seasons";
 import { COMPARE_COLORS } from "@/components/layout/CompareDivider";
 import { loadTimeseries, RANGES, useTimeseriesStore } from "./timeseries";
-import { summarize } from "./summarize";
+import { seasonMetrics, summarize } from "./summarize";
+import { SeasonScorecard } from "./SeasonScorecard";
 
 const TimelineChart = lazy(() => import("./TimelineChart"));
 
-function ChartSkeleton({ height }) {
+export function ChartSkeleton({ height }) {
   return (
     <div style={{ height }} className="relative overflow-hidden rounded-xl bg-white/[0.03]">
       <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.05),transparent)] bg-[length:200%_100%] motion-safe:animate-shimmer" />
@@ -21,7 +22,7 @@ function ChartSkeleton({ height }) {
   );
 }
 
-function useRangeStart(years) {
+export function useRangeStart(years) {
   return useMemo(() => {
     const d = new Date();
     d.setFullYear(d.getFullYear() - years);
@@ -30,7 +31,7 @@ function useRangeStart(years) {
 }
 
 /** Full-screen version of the chart for a closer look. */
-function ExpandedChart({ open, onClose, children, title }) {
+export function ExpandedChart({ open, onClose, children, title }) {
   return (
     <AnimatePresence>
       {open && (
@@ -66,17 +67,10 @@ function ExpandedChart({ open, onClose, children, title }) {
   );
 }
 
-export function CropTimeline({ point }) {
-  const { status, points, total, years, location } = useTimeseriesStore();
+/** Chart ↔ map: clicking a pass shows it on the map (or fills a side in split compare); marks show what's on the map. */
+export function usePassPicking() {
   const scene = useAppStore((s) => s.scene);
   const compare = useAppStore((s) => s.compare);
-  const [showNdmi, setShowNdmi] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const rangeStart = useRangeStart(years);
-  const summary = useMemo(() => summarize(points), [points]);
-  const busy = status === "searching" || status === "sampling";
-
-  // Clicking a date shows that exact pass on the map (or fills a side in split compare)
   const pick = (p) => {
     const item = { id: p.id, date: p.date, cloud: p.cloud, baseline: p.baseline, bbox: p.bbox };
     const s = useAppStore.getState();
@@ -93,6 +87,19 @@ export function CropTimeline({ point }) {
     }
     return scene ? [{ date: scene.date, color: COMPARE_COLORS.left, label: "On map" }] : [];
   }, [compare, scene]);
+  return { pick, pickHint, marks };
+}
+
+export function CropTimeline({ point }) {
+  const { status, points, total, years, location } = useTimeseriesStore();
+  const { pick, pickHint, marks } = usePassPicking();
+  const [showNdmi, setShowNdmi] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const rangeStart = useRangeStart(years);
+  const summary = useMemo(() => summarize(points), [points]);
+  const busy = status === "searching" || status === "sampling";
+  const metrics = useMemo(() => (busy ? [] : seasonMetrics(points)), [points, busy]);
+  
 
   if (!point && status === "idle") {
     return (
@@ -202,34 +209,9 @@ export function CropTimeline({ point }) {
       {status === "empty" && <p className="text-xs text-white/55">No Sentinel-2 passes found here for this period.</p>}
 
       {/* plain-language reading */}
-      {summary && (
-        <PanelSection title="What the satellite saw" aside={<Sparkles className="h-3.5 w-3.5 text-sun-400" />}>
-          <div className="flex flex-wrap gap-1.5">
-            {summary.seasons.slice(-4).map((s) => (
-              <span
-                key={s.label}
-                className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-                style={{ color: SEASON_COLORS[s.key], background: `${SEASON_COLORS[s.key]}14`, boxShadow: `inset 0 0 0 1px ${SEASON_COLORS[s.key]}55` }}
-              >
-                {s.label} · peak {s.peak.toFixed(2)}
-              </span>
-            ))}
-          </div>
-          <ul className="space-y-1.5 text-xs leading-relaxed text-white/70">
-            {summary.sentences.map((t) => (
-              <li key={t} className="flex gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-leaf-300" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          {summary.skipped > 0 && (
-            <p className="flex items-center gap-1.5 text-[11px] text-white/40">
-              <CloudOff className="h-3 w-3" /> {summary.skipped} cloudy or hazy dates hidden from the line.
-            </p>
-          )}
-        </PanelSection>
-      )}
+      <SummaryBlock summary={summary} />
+
+      <SeasonScorecard metrics={metrics} />
 
       {location && (
         <p className="font-mono text-[10px] text-white/35">
@@ -269,7 +251,7 @@ function SideChip({ side, item, active, onClick }) {
 }
 
 /** What's on the map: the picked date with Compare / Reset, or the split-compare controls. */
-function MapDateBar({ hasPoints }) {
+export function MapDateBar({ hasPoints }) {
   const scene = useAppStore((s) => s.scene);
   const compare = useAppStore((s) => s.compare);
   const { startCompare, clearScene, exitCompare, setCompareTarget, swapCompare } = useAppStore.getState();
@@ -347,5 +329,38 @@ function MapDateBar({ hasPoints }) {
         <Columns2 className="h-3.5 w-3.5" /> Compare dates
       </button>
     </div>
+  );
+}
+
+/** Plain-language reading: season peaks as chips, sentences, and how many cloudy dates were hidden. */
+export function SummaryBlock({ summary }) {
+  if (!summary) return null;
+  return (
+    <PanelSection title="What the satellite saw" aside={<Sparkles className="h-3.5 w-3.5 text-sun-400" />}>
+      <div className="flex flex-wrap gap-1.5">
+        {summary.seasons.slice(-4).map((s) => (
+          <span
+            key={s.label}
+            className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+            style={{ color: SEASON_COLORS[s.key], background: `${SEASON_COLORS[s.key]}14`, boxShadow: `inset 0 0 0 1px ${SEASON_COLORS[s.key]}55` }}
+          >
+            {s.label} · peak {s.peak.toFixed(2)}
+          </span>
+        ))}
+      </div>
+      <ul className="space-y-1.5 text-xs leading-relaxed text-white/70">
+        {summary.sentences.map((t) => (
+          <li key={t} className="flex gap-2">
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-leaf-300" />
+            {t}
+          </li>
+        ))}
+      </ul>
+      {summary.skipped > 0 && (
+        <p className="flex items-center gap-1.5 text-[11px] text-white/40">
+          <CloudOff className="h-3 w-3" /> {summary.skipped} cloudy or hazy dates hidden from the line.
+        </p>
+      )}
+    </PanelSection>
   );
 }

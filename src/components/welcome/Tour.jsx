@@ -7,7 +7,7 @@ const STEPS = [
   {
     target: "rail",
     title: "Your toolbox",
-    body: "Switch imagery, browse real satellite passes by date, colour fields by crop health, draw your farm, measure land, or inspect a pixel. Keys 1–6 work too.",
+    body: "Switch imagery, browse real satellite passes by date, colour fields by crop health, draw your farm, measure land, inspect a field over time, or analyse a whole field. Keys 1–7 work too.",
   },
   {
     target: "layer-chip",

@@ -13,15 +13,15 @@
 - **Draw**: outline fields as polygons, rectangles or circles, or add lines and points. Areas are labelled live in hectares, acres or km².
 - **Measure**: distance and area, measured on the Earth's curved surface.
 - **Crop-health timeline**: click any field to chart its NDVI (and optionally NDMI) from every Sentinel-2 pass over the last 1, 2 or 3 years. Cloudy dates are masked out, each season's peak is marked, and a plain-language summary describes growth, peaks and likely harvest. Readings are saved in the browser, so revisiting a field is instant. Hover the chart for dates; click a point to show that exact image on the map, then use **Current imagery** to go back.
+- **Field analytics**: draw or pick a field and see its crop health over every pass for 1, 2 or 3 years, averaged over the field's cloud-free pixels, with the spread across the field (p10–p90), a season scorecard (peak, green-up and harvest dates, days green, change vs last year), up to three fields compared on one chart, CSV export, and maps inside the field: **vigour zones** (weaker / average / stronger thirds) and **NDVI change** between two dates.
 - **Split compare**: pick two dates on the chart and drag the divider on the map to compare them side by side.
 - **Inspect pixel**: NDVI and NDMI values, a crop-health label, all 12 surface-reflectance bands, the pixel's scene classification, and the scene's date and cloud cover for any clicked spot.
 - **Map controls**: zoom, back to India, my location, a compass, live cursor coordinates and the current ground resolution.
 - **Share and capture**: the address bar always holds the current view (place, imagery, season or date, compare pair, tool and inspected field), so **Copy link** shares exactly what you see. **Screenshot** saves a PNG with a caption and data attribution.
-- **Responsive**: the side panel becomes a swipeable bottom sheet on phones. Keyboard shortcuts `1`–`6` open the tools, `V` toggles the imagery and `Esc` closes the panel.
+- **Responsive**: the side panel becomes a swipeable bottom sheet on phones. Keyboard shortcuts `1`–`7` open the tools, `V` toggles the imagery and `Esc` closes the panel.
 
 ### Planned
 
-- Crop-health statistics and charts for a selected area, by season or year
 - AI assistant for plain-language questions about the map and the data
 
 ## Tech stack

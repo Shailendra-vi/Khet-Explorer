@@ -61,7 +61,9 @@ export function pcTileTemplate(item, presetId) {
     if (Array.isArray(v)) v.forEach((x) => q.append(k, x));
     else q.set(k, v);
   }
-  return `${TILES}?${q}`;
+  // Spaces must be %20, not "+": the ArcGIS SDK re-encodes the template's query and would turn "+" into a
+  // literal %2B, which breaks color_formula ("Gamma+RGB…") with a 500. (A real "+" is already %2B here.)
+  return `${TILES}?${q.toString().replace(/\+/g, "%20")}`;
 }
 
 /**

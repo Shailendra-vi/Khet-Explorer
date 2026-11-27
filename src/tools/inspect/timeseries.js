@@ -149,4 +149,9 @@ export async function loadTimeseries(location, years = useTimeseriesStore.getSta
   }
 }
 
-export const cancelTimeseries = () => controller?.abort();
+/** Stop work in flight (panel closed). A half-done run is forgotten so the next visit reloads (saved passes stay cached). */
+export function cancelTimeseries() {
+  controller?.abort();
+  const { status } = useTimeseriesStore.getState();
+  if (status === "searching" || status === "sampling" || status === "checking") useTimeseriesStore.setState({ status: "idle", location: null, points: [] });
+}

@@ -1,10 +1,11 @@
-import { CalendarSearch, Crosshair, Layers, Leaf, PenTool, Ruler, SplitSquareHorizontal, Sparkles } from "lucide-react";
+import { CalendarSearch, ChartArea, Crosshair, Layers, Leaf, PenTool, Ruler, Sparkles } from "lucide-react";
 import { ImageryPanel } from "./imagery/ImageryPanel";
 import { ScenesPanel } from "./scenes/ScenesPanel";
 import { IndicesPanel } from "./indices/IndicesPanel";
 import { DrawPanel } from "./draw/DrawPanel";
 import { MeasurePanel } from "./measure/MeasurePanel";
 import { InspectPanel } from "./inspect/InspectPanel";
+import { AreaPanel } from "./area/AreaPanel";
 
 export const TOOLS = [
   {
@@ -61,7 +62,15 @@ export const TOOLS = [
     description: "Click a field: its crop-health timeline, or a single pixel.",
     Panel: InspectPanel,
   },
-  { id: "compare", label: "Compare dates", icon: SplitSquareHorizontal, soon: true },
+  {
+    id: "area",
+    label: "Analyse a field",
+    icon: ChartArea,
+    shortcut: "7",
+    title: "Field analytics",
+    description: "Draw or pick a field: its crop health over every pass, averaged over the whole field.",
+    Panel: AreaPanel,
+  },
   { id: "ai", label: "AI assistant", icon: Sparkles, soon: true },
 ];
 
