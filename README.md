@@ -2,6 +2,14 @@
 
 **Explore India's farmland from space.** Khet Explorer ("khet" means farm field) is an interactive web map for browsing and analysing **Sentinel-2** satellite imagery, with a focus on agriculture across India and its cropping seasons: Kharif, Rabi and Zaid.
 
+**▶ Try it live: [khet-explorer.vercel.app](https://khet-explorer.vercel.app/)**. It runs in the browser, with no sign-up.
+
+<p align="center">
+  <a href="https://khet-explorer.vercel.app/">
+    <img src=".github/assets/khet-explorer-demo.gif" alt="Khet Explorer demo: switching to the NDVI crop-health view over Punjab, clicking a field to chart its crop-health timeline, showing a past date on the map, comparing two dates with a split view, and mapping vigour zones and change inside a drawn field" width="900">
+  </a>
+</p>
+
 ## Features
 
 - **Opening sequence**: the map flies in from a wide view to India while the imagery fades in. A welcome card offers quick-start farming regions and a guided tour.
