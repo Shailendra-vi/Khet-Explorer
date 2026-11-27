@@ -79,4 +79,10 @@ Imports use the `@/` alias for `src/`.
 
 ## Attribution
 
-Contains modified Copernicus Sentinel data, processed by ESA and served by Esri. Basemap © Esri and its data contributors.
+Contains modified Copernicus Sentinel data 2015–2026, processed by ESA and served by Esri and Microsoft Planetary Computer. Basemap © Esri and its data contributors.
+
+## Copyright and disclaimer
+
+© 2026 Shailendra-vi. All rights reserved. See [LICENSE](LICENSE).
+
+Khet Explorer is an independent project. It is not affiliated with or endorsed by ESA, the European Commission, Esri or Microsoft. Crop-health readings are estimates derived from satellite data and are provided "as is", without warranty of any kind. Do not rely on them for financial, legal, insurance or farming decisions.

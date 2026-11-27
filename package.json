@@ -1,5 +1,7 @@
 {
   "name": "Map Explorer",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "ArcGIS Maps",
   "type": "module",
   "scripts": {

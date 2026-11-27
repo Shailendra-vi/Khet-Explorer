@@ -5,6 +5,7 @@ import { useMapView } from "@/map/MapContext";
 import { goToRegion } from "@/map/actions";
 import { REGIONS } from "@/config/regions";
 import { LogoMark } from "@/components/ui/Logo";
+import { COPYRIGHT, DISCLAIMER } from "@/config/app";
 
 const container = {
   hidden: { opacity: 0, x: -28, scale: 0.97 },
@@ -122,6 +123,10 @@ export function WelcomeCard() {
               <Compass className="h-4 w-4" /> Quick tour
             </button>
           </motion.div>
+
+          <motion.p variants={item} className="mt-5 border-t border-white/[0.06] pt-3 text-[10px] leading-relaxed text-white/35">
+            <span className="text-white/55">{COPYRIGHT}</span> {DISCLAIMER.join(" ")}
+          </motion.p>
         </motion.section>
       )}
     </AnimatePresence>
