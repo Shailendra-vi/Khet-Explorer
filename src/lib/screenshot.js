@@ -4,13 +4,13 @@
  * app name, preset, date, coordinates and data attribution.
  */
 import { useAppStore } from "@/store/useAppStore";
-import { getPreset } from "@/config/sentinel2";
+import { t } from "@/i18n";
 import { getAvailableSeasons, LATEST } from "@/config/seasons";
 import { getSwipePosition } from "@/map/pcImagery";
 import { COMPARE_COLORS } from "@/components/layout/CompareDivider";
 import { formatDate, formatLatLon } from "./format";
 
-const FONT = "Inter, system-ui, -apple-system, Segoe UI, sans-serif";
+const FONT = "Inter Variable, Inter, Noto Sans Devanagari Variable, system-ui, -apple-system, Segoe UI, sans-serif";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -33,17 +33,17 @@ function pill(ctx, text, x, y, color, k, align = "left") {
   ctx.fillText(text, left + 22 * k, y + 13.5 * k);
 }
 
-/** What the map is showing, in words. */
+/** What the map is showing, in words (data credits stay in English: they are the required attribution wording). */
 export function describeMap(view) {
   const s = useAppStore.getState();
   const both = s.compare?.left && s.compare?.right;
-  const preset = s.imageryVisible ? getPreset(s.presetId).label : "Basemap only";
+  const preset = s.imageryVisible ? t(`presets.${s.presetId}.label`) : t("topbar.basemapOnly");
   const when = !s.imageryVisible
     ? null
     : both
-      ? `${formatDate(s.compare.left.date)} vs ${formatDate(s.compare.right.date)}`
+      ? t("screenshot.versus", { a: formatDate(s.compare.left.date), b: formatDate(s.compare.right.date) })
       : s.scene
-        ? `Pass of ${formatDate(s.scene.date)}`
+        ? t("screenshot.passOf", { date: formatDate(s.scene.date) })
         : (getAvailableSeasons().find((x) => x.id === s.seasonId) ?? LATEST).label;
   const c = view.center;
   const where = formatLatLon(c.latitude, c.longitude);

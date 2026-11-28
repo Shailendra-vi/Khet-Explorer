@@ -5,6 +5,7 @@ import { buildUrl, initialUrl } from "@/lib/urlState";
 import { getItems } from "@/lib/planetary";
 import { selectSceneByName } from "@/tools/scenes/scenes";
 import { getTool } from "@/tools/registry";
+import i18n, { t } from "@/i18n";
 
 /** Write the current state to the address bar now (used before copying a link). */
 export function writeUrlNow(view) {
@@ -40,7 +41,7 @@ export function useUrlState(view) {
           const [item] = await getItems([u.pc]);
           if (item) st.showPcImage(item);
         } else if (u.scene && !(await selectSceneByName(u.scene))) {
-          st.showToast("The shared pass is no longer in the map archive, so showing the current imagery instead.", "warn");
+          st.showToast(t("share.passGone"), "warn");
         }
       } catch (err) {
         console.warn("Couldn't restore the shared dates", err);
@@ -71,11 +72,13 @@ export function useUrlState(view) {
       const b = key(prev);
       if (a.some((v, i) => v !== b[i])) write();
     });
+    i18n.on("languageChanged", write);
     write();
     return () => {
       clearTimeout(timer);
       moved.remove();
       unsub();
+      i18n.off("languageChanged", write);
     };
   }, [view, restored]);
 }

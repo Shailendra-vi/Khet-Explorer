@@ -2,14 +2,18 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Check, Cloud, Copy, Grid3x3, Satellite, Undo2 } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
+import { useTranslation } from "react-i18next";
+import { intlLocale } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const cloudColor = (c) => (c <= 0.1 ? "#6ee7b7" : c <= 0.3 ? "#2dd4bf" : c <= 0.6 ? "#94a3b8" : "#64748b");
 
+/** "today", "3 days ago", "2 months ago" in the current language. */
 export function daysAgo(ms) {
-  const d = Math.round((Date.now() - ms) / 86_400_000);
-  return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 60 ? `${d} days ago` : `${Math.round(d / 30)} months ago`;
+  const d = Math.max(0, Math.round((Date.now() - ms) / 86_400_000));
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" });
+  return d < 60 ? rtf.format(-d, "day") : rtf.format(-Math.round(d / 30), "month");
 }
 
 export function SatBadge({ satellite, className }) {
@@ -22,6 +26,7 @@ export function SatBadge({ satellite, className }) {
 
 /** Details of the locked scene + a way back to the automatic mosaic. */
 export function SceneCard() {
+  const { t } = useTranslation();
   const scene = useAppStore((s) => s.scene);
   const clearScene = useAppStore((s) => s.clearScene);
   const [copied, setCopied] = useState(false);
@@ -33,8 +38,8 @@ export function SceneCard() {
           <Satellite className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-white">Automatic best mosaic</p>
-          <p className="text-[11px] text-white/50">Clearest recent pixels, stitched from many passes. Pick a date below to see one real pass.</p>
+          <p className="text-[13px] font-medium text-white">{t("sceneCard.mosaic")}</p>
+          <p className="text-[11px] text-white/50">{t("sceneCard.mosaicHint")}</p>
         </div>
       </div>
     );
@@ -61,10 +66,10 @@ export function SceneCard() {
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-leaf-300">Showing one pass</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-leaf-300">{t("sceneCard.onePass")}</p>
           <p className="mt-0.5 text-xl font-semibold tracking-tight text-white">{formatDate(scene.date)}</p>
           <p className="text-xs text-white/50">
-            {new Date(scene.date).toLocaleDateString("en-IN", { weekday: "long" })} · {daysAgo(scene.date)}
+            {formatDate(scene.date, { weekday: "long" })} · {daysAgo(scene.date)}
           </p>
         </div>
         <SatBadge satellite={scene.satellite} className="mt-1" />
@@ -73,18 +78,18 @@ export function SceneCard() {
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div className="flex items-center gap-2 rounded-xl bg-ink-950/40 px-3 py-2">
           <Cloud className="h-3.5 w-3.5" style={{ color: cloudColor(scene.cloud) }} />
-          <span className="text-white/80">{Math.round(scene.cloud * 100)}% cloud</span>
+          <span className="text-white/80">{t("common.cloudPct", { pct: Math.round(scene.cloud * 100) })}</span>
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-ink-950/40 px-3 py-2">
           <Grid3x3 className="h-3.5 w-3.5 text-white/50" />
-          <span className="font-mono text-white/80">Tile {scene.tile}</span>
+          <span className="font-mono text-white/80">{t("sceneCard.tile", { tile: scene.tile })}</span>
         </div>
       </div>
 
       <button
         onClick={copy}
         className="mt-2 flex w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left font-mono text-[10px] text-white/45 outline-none transition hover:bg-white/[0.05] hover:text-white/70 focus-visible:ring-2 focus-visible:ring-teal-glow"
-        title="Copy scene ID"
+        title={t("sceneCard.copyId")}
       >
         <span className="min-w-0 flex-1 truncate">{scene.name}</span>
         {copied ? <Check className="h-3 w-3 text-leaf-300" /> : <Copy className="h-3 w-3" />}
@@ -94,7 +99,7 @@ export function SceneCard() {
         onClick={clearScene}
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs font-medium text-white/75 ring-1 ring-white/15 outline-none transition hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow"
       >
-        <Undo2 className="h-3.5 w-3.5" /> Back to best mosaic
+        <Undo2 className="h-3.5 w-3.5" /> {t("sceneCard.backToMosaic")}
       </button>
     </motion.div>
   );

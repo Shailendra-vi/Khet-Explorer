@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue } from "motion/react";
 import { ChevronLeft, ChevronRight, GripVertical, List, Loader2, X, ZoomIn } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
+import { useTranslation } from "react-i18next";
 import { useMapView } from "@/map/MapContext";
 import { flyTo } from "@/map/engine";
 import { getSeasonBands, SEASON_COLORS } from "@/config/seasons";
@@ -34,9 +35,10 @@ function useRange(scenes) {
 }
 
 function Track({ scenes, filter, selected, onHover }) {
+  const { t, i18n } = useTranslation();
   const { from, to, span } = useRange(scenes);
   const pos = (ms) => `${((ms - from) / span) * 100}%`;
-  const bands = useMemo(() => getSeasonBands(from, to), [from, to]);
+  const bands = useMemo(() => getSeasonBands(from, to), [from, to, i18n.resolvedLanguage]); // eslint-disable-line react-hooks/exhaustive-deps
   const months = useMemo(() => {
     const out = [];
     const d = new Date(from.getFullYear(), from.getMonth() + 1, 1);
@@ -74,7 +76,7 @@ function Track({ scenes, filter, selected, onHover }) {
         <div key={m.toISOString()} className="absolute top-[54px]" style={{ left: pos(m) }}>
           <div className="h-1.5 w-px bg-white/25" />
           <span className="absolute left-0 top-2 -translate-x-1/2 whitespace-nowrap text-[9px] text-white/40">
-            {m.getMonth() === 0 ? m.getFullYear() : m.toLocaleDateString("en-IN", { month: "short" })}
+            {m.getMonth() === 0 ? m.getFullYear() : formatDate(m, { month: "short" })}
           </span>
         </div>
       ))}
@@ -91,7 +93,7 @@ function Track({ scenes, filter, selected, onHover }) {
             onPointerLeave={() => onHover(null)}
             onFocus={() => onHover(s)}
             onBlur={() => onHover(null)}
-            aria-label={`${formatDate(s.date)}, ${Math.round(s.cloud * 100)}% cloud`}
+            aria-label={`${formatDate(s.date)}, ${t("common.cloudPct", { pct: Math.round(s.cloud * 100) })}`}
             aria-pressed={isSel}
             tabIndex={-1}
             className="group absolute bottom-[18px] flex h-[40px] w-3 -translate-x-1/2 items-end justify-center outline-none"
@@ -115,6 +117,7 @@ function Track({ scenes, filter, selected, onHover }) {
 }
 
 export function TimelineStrip({ boundsRef }) {
+  const { t } = useTranslation();
   const view = useMapView();
   const open = useAppStore((s) => s.timelineOpen);
   const timelineView = useAppStore((s) => s.timelineView);
@@ -147,7 +150,7 @@ export function TimelineStrip({ boundsRef }) {
       {visible && (
         <motion.section
           key="timeline"
-          aria-label="Scene timeline"
+          aria-label={t("strip.aria")}
           drag={desktop}
           dragListener={false}
           dragControls={controls}
@@ -177,11 +180,11 @@ export function TimelineStrip({ boundsRef }) {
           {/* header */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-white/[0.06] px-2 py-2">
             {desktop && (
-              <Tooltip label="Drag to move · double-click to reset" side="top">
+              <Tooltip label={t("strip.dragHint")} side="top">
                 <button
                   onPointerDown={(e) => controls.start(e)}
                   onDoubleClick={resetPos}
-                  aria-label="Move timeline"
+                  aria-label={t("strip.move")}
                   className="grid h-7 w-6 cursor-grab touch-none place-items-center rounded-md text-white/35 outline-none hover:bg-white/10 hover:text-white active:cursor-grabbing"
                 >
                   <GripVertical className="h-4 w-4" />
@@ -189,12 +192,12 @@ export function TimelineStrip({ boundsRef }) {
               </Tooltip>
             )}
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-white">Sentinel-2 passes</p>
+              <p className="text-xs font-semibold text-white">{t("strip.title")}</p>
               <p className="text-[10px] text-white/45">
-                {status === "loading" && "Searching…"}
-                {status === "done" && `${matching} of ${scenes.length} match · map centre`}
-                {status === "zoom" && "Zoom in to find passes"}
-                {status === "error" && "Search failed"}
+                {status === "loading" && t("strip.searching")}
+                {status === "done" && t("strip.matching", { n: matching, total: scenes.length })}
+                {status === "zoom" && t("strip.zoomToFind")}
+                {status === "error" && t("strip.failed")}
                 {status === "idle" && "—"}
               </p>
             </div>
@@ -202,26 +205,26 @@ export function TimelineStrip({ boundsRef }) {
               <SeasonChips compact />
               {desktop && <CloudFilter compact />}
               <div className="flex items-center gap-0.5">
-                <button onClick={() => stepScene(-1)} aria-label="Older pass" className="grid h-7 w-7 place-items-center rounded-lg text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
+                <button onClick={() => stepScene(-1)} aria-label={t("strip.older")} className="grid h-7 w-7 place-items-center rounded-lg text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <button onClick={() => stepScene(+1)} aria-label="Newer pass" className="grid h-7 w-7 place-items-center rounded-lg text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
+                <button onClick={() => stepScene(+1)} aria-label={t("strip.newer")} className="grid h-7 w-7 place-items-center rounded-lg text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <Tooltip label="Show as list in panel" side="top">
+              <Tooltip label={t("strip.asList")} side="top">
                 <button
                   onClick={() => {
                     setTimelineView("list");
                     setTool("scenes");
                   }}
-                  aria-label="Switch to list view"
+                  aria-label={t("strip.toList")}
                   className="grid h-7 w-7 place-items-center rounded-lg text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow"
                 >
                   <List className="h-4 w-4" />
                 </button>
               </Tooltip>
-              <button onClick={() => setTimelineOpen(false)} aria-label="Close timeline" className="grid h-7 w-7 place-items-center rounded-lg text-white/50 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
+              <button onClick={() => setTimelineOpen(false)} aria-label={t("strip.close")} className="grid h-7 w-7 place-items-center rounded-lg text-white/50 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -231,24 +234,24 @@ export function TimelineStrip({ boundsRef }) {
           <div className="relative px-4 pb-1 pt-3">
             {status === "zoom" ? (
               <div className="flex h-[72px] items-center justify-center gap-3 text-xs text-white/60">
-                Scenes are listed for the map centre at field level.
+                {t("strip.zoomMessage")}
                 <button
                   onClick={() => flyTo(view, { zoom: 11 }, { duration: 1200 })}
                   className="flex items-center gap-1.5 rounded-lg bg-leaf-300 px-3 py-1.5 font-semibold text-ink-950 outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <ZoomIn className="h-3.5 w-3.5" /> Zoom in
+                  <ZoomIn className="h-3.5 w-3.5" /> {t("zoomHint.button")}
                 </button>
               </div>
             ) : status === "error" ? (
               <div className="flex h-[72px] items-center justify-center gap-3 text-xs text-white/60">
-                Couldn't reach the Sentinel-2 catalogue.
+                {t("strip.error")}
                 <button onClick={() => view && queryScenesAt(view.center.clone())} className="rounded-lg px-3 py-1.5 ring-1 ring-white/15 hover:bg-white/10">
-                  Retry
+                  {t("common.retry")}
                 </button>
               </div>
             ) : scenes.length === 0 ? (
               <div className="flex h-[72px] items-center justify-center gap-2 text-xs text-white/50">
-                <Loader2 className="h-4 w-4 animate-spin text-teal-glow" /> Looking for passes over this spot…
+                <Loader2 className="h-4 w-4 animate-spin text-teal-glow" /> {t("strip.looking")}
               </div>
             ) : (
               <Track scenes={scenes} filter={filter} selected={selected?.name} onHover={setHover} />
@@ -269,13 +272,13 @@ export function TimelineStrip({ boundsRef }) {
                     >
                       <span className={cn("h-1.5 w-1.5 rounded-full", !tip && "bg-sun-400")} style={tip ? { background: cloudColor(tip.cloud) } : undefined} />
                       <span className="font-medium">{formatDate((tip ?? selected).date)}</span>
-                      <span className="text-white/50">{Math.round((tip ?? selected).cloud * 100)}% cloud</span>
+                      <span className="text-white/50">{t("common.cloudPct", { pct: Math.round((tip ?? selected).cloud * 100) })}</span>
                       {(tip ?? selected).satellite && <span className="font-mono text-white/40">{(tip ?? selected).satellite}</span>}
-                      {!tip && <span className="text-sun-400">· on map</span>}
+                      {!tip && <span className="text-sun-400">· {t("strip.onMap")}</span>}
                     </motion.div>
                   ) : (
                     <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-white/35">
-                      Hover a pass for its date · click to show it on the map · ← → to step
+                      {t("strip.hint")}
                     </motion.p>
                   )}
                 </AnimatePresence>

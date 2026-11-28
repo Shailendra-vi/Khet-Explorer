@@ -1,14 +1,17 @@
 import { motion } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { CircleHelp, Compass, Eye, EyeOff, Satellite, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ShareActions } from "./ShareActions";
+import { LanguageMenu } from "./LanguageMenu";
 import { useAppStore } from "@/store/useAppStore";
-import { getPreset, MIN_IMAGERY_ZOOM } from "@/config/sentinel2";
+import { MIN_IMAGERY_ZOOM } from "@/config/sentinel2";
 
 export function TopBar() {
+  const { t } = useTranslation();
   const phase = useAppStore((s) => s.phase);
   const presetId = useAppStore((s) => s.presetId);
   const openWelcome = useAppStore((s) => s.openWelcome);
@@ -33,7 +36,7 @@ export function TopBar() {
         <LogoMark className="h-8 w-8" />
         <div className="leading-tight">
           <Wordmark className="text-[15px]" />
-          <p className="hidden text-[11px] text-white/45 sm:block">India's farmland, from space</p>
+          <p className="hidden text-[11px] text-white/45 sm:block">{t("app.tagline")}</p>
         </div>
       </div>
 
@@ -49,17 +52,17 @@ export function TopBar() {
         <span className={cn("font-medium transition-colors", imageryVisible ? "text-white" : "text-white/45 line-through decoration-white/30")}>Sentinel-2</span>
         <span className="text-white/30">·</span>
         <span className={cn((!imageryVisible || zoomedOut) && "text-white/40")}>
-          {!imageryVisible ? "Basemap only" : zoomedOut ? "Zoom in to load" : getPreset(presetId).label}
+          {!imageryVisible ? t("topbar.basemapOnly") : zoomedOut ? t("topbar.zoomInToLoad") : t(`presets.${presetId}.label`)}
         </span>
         {(scene || compare?.left) && imageryVisible && (
           <>
             <span className="text-white/30">·</span>
             <span className="flex items-center gap-1 rounded-full bg-sun-400/15 py-0.5 pl-2 pr-0.5 font-medium text-sun-400">
               {compare?.left && compare?.right ? `${formatDate(compare.left.date)} ↔ ${formatDate(compare.right.date)}` : formatDate(scene.date)}
-              <Tooltip label="Back to current imagery" side="bottom">
+              <Tooltip label={t("imagery.backToCurrent")} side="bottom">
                 <button
                   onClick={clearScene}
-                  aria-label="Back to current imagery"
+                  aria-label={t("imagery.backToCurrent")}
                   className="grid h-4 w-4 place-items-center rounded-full outline-none hover:bg-sun-400/25 focus-visible:ring-2 focus-visible:ring-teal-glow"
                 >
                   <X className="h-3 w-3" />
@@ -68,11 +71,11 @@ export function TopBar() {
             </span>
           </>
         )}
-        <Tooltip label={imageryVisible ? "Remove imagery (basemap only)" : "Show imagery"} shortcut="V" side="bottom">
+        <Tooltip label={imageryVisible ? t("topbar.removeImagery") : t("topbar.showImagery")} shortcut="V" side="bottom">
           <button
             onClick={toggleImagery}
             aria-pressed={!imageryVisible}
-            aria-label={imageryVisible ? "Remove Sentinel-2 imagery from the map" : "Show Sentinel-2 imagery"}
+            aria-label={imageryVisible ? t("topbar.removeImageryAria") : t("topbar.showImageryAria")}
             className={cn(
               "ml-1 grid h-8 w-8 place-items-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-teal-glow",
               imageryVisible ? "text-white/70 hover:bg-white/10 hover:text-white" : "bg-white/10 text-sun-400 hover:bg-white/15",
@@ -86,20 +89,21 @@ export function TopBar() {
       <div className="glass pointer-events-auto flex h-12 items-center gap-1 rounded-2xl px-1.5">
         <ShareActions />
         <div className="mx-0.5 h-5 w-px bg-white/10" />
-        <Tooltip label="Quick tour" side="bottom">
+        <LanguageMenu />
+        <Tooltip label={t("topbar.tour")} side="bottom">
           <button
             onClick={startTour}
             className="grid h-9 w-9 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow outline-none"
-            aria-label="Start quick tour"
+            aria-label={t("topbar.tourAria")}
           >
             <Compass className="h-[18px] w-[18px]" />
           </button>
         </Tooltip>
-        <Tooltip label="About Khet Explorer" side="bottom">
+        <Tooltip label={t("topbar.about")} side="bottom">
           <button
             onClick={openWelcome}
             className="grid h-9 w-9 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow outline-none"
-            aria-label="About"
+            aria-label={t("topbar.aboutAria")}
           >
             <CircleHelp className="h-[18px] w-[18px]" />
           </button>

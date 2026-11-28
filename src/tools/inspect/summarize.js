@@ -1,15 +1,17 @@
 import { getSeasonBands } from "@/config/seasons";
 import { formatDate } from "@/lib/format";
+import { t } from "@/i18n";
 
-const shortDate = (ms) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+// Sentences are built in the current language: callers re-run these when the language changes.
+const shortDate = (ms) => formatDate(ms, { day: "numeric", month: "short" });
 
 export function ndviLabel(v) {
   if (v == null) return "—";
-  if (v < 0) return "water or built-up";
-  if (v < 0.2) return "bare or harvested";
-  if (v < 0.35) return "sparse or emerging crop";
-  if (v < 0.55) return "moderate growth";
-  return "dense, healthy crop";
+  if (v < 0) return t("ndvi.water");
+  if (v < 0.2) return t("ndvi.bare");
+  if (v < 0.35) return t("ndvi.sparse");
+  if (v < 0.55) return t("ndvi.moderate");
+  return t("ndvi.dense");
 }
 
 /**
@@ -38,20 +40,23 @@ export function summarize(points) {
 
   const sentences = [];
   for (const s of seasons.slice(-3)) {
-    const strength = s.peak >= 0.65 ? "a strong" : s.peak >= 0.45 ? "a moderate" : "a weak";
-    sentences.push(`${s.label}: ${strength} crop, peaking at NDVI ${s.peak.toFixed(2)} around ${shortDate(s.peakDate)}.`);
+    const strength = s.peak >= 0.65 ? "strong" : s.peak >= 0.45 ? "moderate" : "weak";
+    sentences.push(t(`summary.season.${strength}`, { season: s.label, peak: s.peak.toFixed(2), date: shortDate(s.peakDate) }));
   }
   // Harvest: biggest drop after the most recent strong peak
   const lastStrong = [...seasons].reverse().find((s) => s.peak >= 0.5);
   if (lastStrong) {
     const after = valid.filter((p) => p.date > lastStrong.peakDate);
     const bare = after.find((p) => p.ndvi < 0.35);
-    if (bare) sentences.push(`Likely harvested by ${shortDate(bare.date)} (NDVI fell below 0.35).`);
+    if (bare) sentences.push(t("summary.harvested", { date: shortDate(bare.date) }));
   }
   sentences.push(
-    `Latest clear view (${formatDate(latest.date)}): NDVI ${latest.ndvi.toFixed(2)}, ${ndviLabel(latest.ndvi)}, ${trend}${
-      trend === "rising" && latest.ndvi < 0.5 ? " (a new crop may be coming up)" : ""
-    }.`,
+    t(trend === "rising" && latest.ndvi < 0.5 ? "summary.latestNewCrop" : "summary.latest", {
+      date: formatDate(latest.date),
+      ndvi: latest.ndvi.toFixed(2),
+      label: ndviLabel(latest.ndvi),
+      trend: t(`summary.trend.${trend}`),
+    }),
   );
 
   return { seasons, latest, trend, sentences, skipped: points.length - valid.length };

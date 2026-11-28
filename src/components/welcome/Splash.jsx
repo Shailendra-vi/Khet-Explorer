@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { useAppStore } from "@/store/useAppStore";
 
 /** Dark loading screen shown until the map has drawn its first frame. */
 export function Splash() {
+  const { t } = useTranslation();
   const phase = useAppStore((s) => s.phase);
 
   return (
@@ -29,7 +31,7 @@ export function Splash() {
             </div>
             <div className="text-center">
               <Wordmark className="text-2xl" />
-              <p className="mt-1.5 text-sm text-white/50">Tuning in to Sentinel-2…</p>
+              <p className="mt-1.5 text-sm text-white/50">{t("splash.loading")}</p>
             </div>
             <div className="h-1 w-48 overflow-hidden rounded-full bg-white/10">
               <div className="h-full w-full bg-[linear-gradient(90deg,transparent,rgba(110,231,183,0.9),transparent)] bg-[length:200%_100%] motion-safe:animate-shimmer" />

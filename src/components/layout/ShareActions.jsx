@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, Check, Copy, Download, Link2, Loader2, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useMapView } from "@/map/MapContext";
 import { writeUrlNow } from "@/map/useUrlState";
 import { captureMap } from "@/lib/screenshot";
@@ -15,6 +16,7 @@ const actionBtn =
 
 /** Top-bar buttons: copy a link to this exact view, and take a captioned screenshot. */
 export function ShareActions() {
+  const { t } = useTranslation();
   const view = useMapView();
   const showToast = useAppStore((s) => s.showToast);
   const [shot, setShot] = useState(null); // null | { status: "busy" } | { status: "done", url, blob, filename } | { status: "error" }
@@ -26,9 +28,9 @@ export function ShareActions() {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
-      showToast("Link copied. It opens this exact view: place, imagery, dates and tool.");
+      showToast(t("share.linkCopied"));
     } catch {
-      showToast("Couldn't reach the clipboard. Copy the link from the address bar instead.", "warn");
+      showToast(t("share.clipboardFailed"), "warn");
     }
   };
 
@@ -49,13 +51,13 @@ export function ShareActions() {
 
   return (
     <>
-      <Tooltip label={copied ? "Copied" : "Copy link to this view"} side="bottom">
-        <button onClick={copyLink} disabled={!view} aria-label="Copy link to this view" className={iconBtn}>
+      <Tooltip label={copied ? t("share.copied") : t("share.copyLink")} side="bottom">
+        <button onClick={copyLink} disabled={!view} aria-label={t("share.copyLink")} className={iconBtn}>
           {copied ? <Check className="h-[18px] w-[18px] text-leaf-300" /> : <Link2 className="h-[18px] w-[18px]" />}
         </button>
       </Tooltip>
-      <Tooltip label="Screenshot" side="bottom">
-        <button onClick={capture} disabled={!view || shot?.status === "busy"} aria-label="Take a screenshot" className={iconBtn}>
+      <Tooltip label={t("share.screenshot")} side="bottom">
+        <button onClick={capture} disabled={!view || shot?.status === "busy"} aria-label={t("share.takeScreenshot")} className={iconBtn}>
           {shot?.status === "busy" ? <Loader2 className="h-[18px] w-[18px] animate-spin text-teal-glow" /> : <Camera className="h-[18px] w-[18px]" />}
         </button>
       </Tooltip>
@@ -65,6 +67,7 @@ export function ShareActions() {
 }
 
 function ScreenshotDialog({ shot, onClose }) {
+  const { t } = useTranslation();
   const showToast = useAppStore((s) => s.showToast);
   const open = shot && shot.status !== "busy";
   const canCopy = typeof window.ClipboardItem === "function" && !!navigator.clipboard?.write;
@@ -86,9 +89,9 @@ function ScreenshotDialog({ shot, onClose }) {
   const copyImage = async () => {
     try {
       await navigator.clipboard.write([new window.ClipboardItem({ "image/png": shot.blob })]);
-      showToast("Screenshot copied. Paste it into a chat or document.");
+      showToast(t("share.imageCopied"));
     } catch {
-      showToast("Couldn't copy the image. Use Download instead.", "warn");
+      showToast(t("share.imageCopyFailed"), "warn");
     }
   };
 
@@ -103,7 +106,7 @@ function ScreenshotDialog({ shot, onClose }) {
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label="Screenshot preview"
+          aria-label={t("share.preview")}
         >
           <motion.div
             initial={{ scale: 0.95, y: 10 }}
@@ -115,28 +118,28 @@ function ScreenshotDialog({ shot, onClose }) {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-                <Camera className="h-4 w-4 text-teal-glow" /> Screenshot
+                <Camera className="h-4 w-4 text-teal-glow" /> {t("share.screenshot")}
               </h2>
-              <button onClick={onClose} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-white/55 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
+              <button onClick={onClose} aria-label={t("common.close")} className="grid h-8 w-8 place-items-center rounded-lg text-white/55 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {shot.status === "error" ? (
-              <p className="py-10 text-center text-sm text-red-200">Couldn't capture the map. Wait for the imagery to finish loading, then try again.</p>
+              <p className="py-10 text-center text-sm text-red-200">{t("share.captureFailed")}</p>
             ) : (
               <>
-                <img src={shot.url} alt="Screenshot of the current map view" className="max-h-[65vh] w-full rounded-xl object-contain ring-1 ring-white/10" />
+                <img src={shot.url} alt={t("share.imageAlt")} className="max-h-[65vh] w-full rounded-xl object-contain ring-1 ring-white/10" />
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="truncate font-mono text-[11px] text-white/40">{shot.filename}</p>
                   <div className="flex gap-2">
                     {canCopy && (
                       <button onClick={copyImage} className={`${actionBtn} text-white/80 ring-1 ring-white/15 hover:bg-white/10 hover:text-white`}>
-                        <Copy className="h-4 w-4" /> Copy image
+                        <Copy className="h-4 w-4" /> {t("share.copyImage")}
                       </button>
                     )}
                     <button onClick={download} className={`${actionBtn} bg-leaf-300 font-semibold text-ink-950 hover:brightness-110`}>
-                      <Download className="h-4 w-4" /> Download PNG
+                      <Download className="h-4 w-4" /> {t("share.download")}
                     </button>
                   </div>
                 </div>

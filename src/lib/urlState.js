@@ -9,9 +9,12 @@
  *   t    open tool                 i    inspected spot lon,lat
  *   sc   locked Esri scene name    pc   Planetary Computer item id (date picked on the chart)
  *   cmp  split compare: leftId~rightId
+ *   lang interface language (omitted = English); read by src/i18n at startup
  *
  * Read once at startup (`initialUrl`); written back with history.replaceState (no history spam).
  */
+
+import i18n from "@/i18n";
 
 function pair(v) {
   const [lon, lat] = (v ?? "").split(",").map(Number);
@@ -54,6 +57,7 @@ export function buildUrl(view, s) {
   if (s.compare?.left && s.compare?.right) q.set("cmp", `${s.compare.left.id}~${s.compare.right.id}`);
   else if (s.scene?.source === "pc") q.set("pc", s.scene.id);
   else if (s.scene?.source === "esri") q.set("sc", s.scene.name);
+  if (i18n.resolvedLanguage && i18n.resolvedLanguage !== "en") q.set("lang", i18n.resolvedLanguage);
   const query = q.toString().replace(/%2C/g, ",").replace(/%7E/gi, "~");
   return `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
 }

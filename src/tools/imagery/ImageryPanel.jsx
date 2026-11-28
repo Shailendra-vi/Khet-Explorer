@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Check, CloudSun, Info } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { IMAGERY_PRESETS } from "@/config/sentinel2";
 import { getAvailableSeasons, LATEST } from "@/config/seasons";
 import { useAppStore } from "@/store/useAppStore";
@@ -38,6 +39,7 @@ export function PresetCard({ preset, active, onClick }) {
 }
 
 export function ImageryPanel() {
+  const { t } = useTranslation();
   const presetId = useAppStore((s) => s.presetId);
   const setPreset = useAppStore((s) => s.setPreset);
   const opacity = useAppStore((s) => s.opacity);
@@ -51,7 +53,7 @@ export function ImageryPanel() {
 
   return (
     <div className="space-y-7">
-      <PanelSection title="Band combination">
+      <PanelSection title={t("imageryPanel.bands")}>
         <div className="grid grid-cols-2 gap-2.5">
           {IMAGERY_PRESETS.map((p) => (
             <PresetCard key={p.id} preset={p} active={p.id === presetId} onClick={() => setPreset(p.id)} />
@@ -60,7 +62,7 @@ export function ImageryPanel() {
         {active && <p className="text-xs leading-relaxed text-white/55">{active.blurb}</p>}
       </PanelSection>
 
-      <PanelSection title="Crop season" aside={<CloudSun className="h-3.5 w-3.5 text-sun-400" />}>
+      <PanelSection title={t("imageryPanel.season")} aside={<CloudSun className="h-3.5 w-3.5 text-sun-400" />}>
         <div className="grid gap-1.5">
           {seasons.map((s) => {
             const selected = s.id === seasonId;
@@ -78,7 +80,7 @@ export function ImageryPanel() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-[13px] font-medium text-white">
                     {s.label}
-                    {s.ongoing && <span className="rounded-full bg-leaf-400/15 px-1.5 text-[9px] font-semibold uppercase text-leaf-300">ongoing</span>}
+                    {s.ongoing && <span className="rounded-full bg-leaf-400/15 px-1.5 text-[9px] font-semibold uppercase text-leaf-300">{t("seasons.ongoing")}</span>}
                   </span>
                   <span className="block truncate text-[11px] text-white/45">{s.hint}</span>
                 </span>
@@ -88,7 +90,7 @@ export function ImageryPanel() {
         </div>
       </PanelSection>
 
-      <PanelSection title="Display">
+      <PanelSection title={t("imageryPanel.display")}>
         <button
           role="switch"
           aria-checked={imageryVisible}
@@ -96,8 +98,8 @@ export function ImageryPanel() {
           className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left outline-none ring-1 ring-white/[0.08] transition hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-teal-glow"
         >
           <span>
-            <span className="block text-[13px] font-medium text-white">Show Sentinel-2 imagery</span>
-            <span className="block text-[11px] text-white/45">Turn off for basemap only · shortcut V</span>
+            <span className="block text-[13px] font-medium text-white">{t("imageryPanel.showImagery")}</span>
+            <span className="block text-[11px] text-white/45">{t("imageryPanel.showImageryHint")}</span>
           </span>
           <span className={cn("relative h-6 w-11 rounded-full transition-colors", imageryVisible ? "bg-leaf-400" : "bg-white/15")}>
             <motion.span
@@ -107,12 +109,11 @@ export function ImageryPanel() {
             />
           </span>
         </button>
-        <Slider label="Imagery opacity" value={opacity} onChange={setOpacity} format={(v) => `${Math.round(v * 100)}%`} />
+        <Slider label={t("imageryPanel.opacity")} value={opacity} onChange={setOpacity} format={(v) => `${Math.round(v * 100)}%`} />
       </PanelSection>
 
       <Hint icon={Info}>
-        Imagery is Sentinel-2 Level-1C from Esri's public service, covering roughly the last 14 months. During the monsoon,
-        cloud-free Kharif scenes can be rare.
+        {t("imageryPanel.hint")}
       </Hint>
     </div>
   );

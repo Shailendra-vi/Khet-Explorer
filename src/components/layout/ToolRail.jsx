@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { TOOLS } from "@/tools/registry";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useAppStore } from "@/store/useAppStore";
@@ -7,14 +8,16 @@ import { cn } from "@/lib/utils";
 import { useDrawStore } from "@/tools/draw/sketch";
 
 function RailButton({ tool, active, onClick, orientation }) {
+  const { t } = useTranslation();
   const Icon = tool.icon;
+  const label = t(`tools.${tool.id}.label`);
   return (
-    <Tooltip label={tool.soon ? `${tool.label} · coming soon` : tool.label} shortcut={tool.shortcut} side={orientation === "vertical" ? "right" : "top"}>
+    <Tooltip label={tool.soon ? t("rail.comingSoon", { tool: label }) : label} shortcut={tool.shortcut} side={orientation === "vertical" ? "right" : "top"}>
       <button
         onClick={onClick}
         disabled={tool.soon}
         aria-pressed={active}
-        aria-label={tool.label}
+        aria-label={label}
         className={cn(
           "relative grid h-11 w-11 place-items-center rounded-xl outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal-glow",
           active ? "text-ink-950" : "text-white/65 hover:bg-white/[0.07] hover:text-white",
@@ -31,7 +34,7 @@ function RailButton({ tool, active, onClick, orientation }) {
         <Icon className="relative z-10 h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
         {tool.soon && (
           <span className="absolute -right-0.5 -top-0.5 z-10 rounded-full bg-sun-400 px-1 text-[8px] font-bold uppercase leading-[13px] text-ink-950">
-            soon
+            {t("rail.soon")}
           </span>
         )}
       </button>
@@ -40,6 +43,7 @@ function RailButton({ tool, active, onClick, orientation }) {
 }
 
 export function ToolRail() {
+  const { t } = useTranslation();
   const phase = useAppStore((s) => s.phase);
   const activeTool = useAppStore((s) => s.activeTool);
   const toggleTool = useAppStore((s) => s.toggleTool);
@@ -70,7 +74,7 @@ export function ToolRail() {
       {/* Desktop: vertical rail */}
       <motion.nav
         data-tour="rail"
-        aria-label="Tools"
+        aria-label={t("rail.tools")}
         initial={{ opacity: 0, x: -20 }}
         animate={visible ? { opacity: 1, x: 0 } : {}}
         transition={{ duration: 0.6, delay: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
@@ -87,7 +91,7 @@ export function ToolRail() {
 
       {/* Mobile: bottom tab bar */}
       <motion.nav
-        aria-label="Tools"
+        aria-label={t("rail.tools")}
         initial={{ opacity: 0, y: 20 }}
         animate={visible ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5, delay: 0.5 }}

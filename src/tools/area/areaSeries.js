@@ -17,6 +17,7 @@ import { PC } from "@/config/planetary";
 import { searchAt } from "@/lib/planetary";
 import { createRecordStore } from "@/lib/recordStore";
 import { bbox4, r3 } from "@/tools/inspect/seriesStorage";
+import { t } from "@/i18n";
 
 const STATS_URL = "https://planetarycomputer.microsoft.com/api/data/v1/item/statistics";
 const CONCURRENCY = 12;
@@ -57,7 +58,7 @@ export function fieldFromGraphic(graphic, area) {
   const c = webMercatorToGeographic(graphic.geometry.centroid ?? graphic.geometry.extent.center);
   return {
     id: graphic.uid,
-    name: graphic.attributes?.name ?? "Field",
+    name: graphic.attributes?.name ?? t("draw.names.field"),
     area,
     key: hash(JSON.stringify(rings)),
     geojson: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: rings } },

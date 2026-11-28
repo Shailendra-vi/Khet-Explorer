@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 /**
  * Microsoft Planetary Computer: Sentinel-2 L2A (surface reflectance, 2015–present).
  * Public, no key, CORS "*". Used for point time series (much faster than locking
@@ -11,21 +12,25 @@ export const PC = {
   assets: ["B02", "B04", "B08", "B11", "SCL"],
   /** Full L2A band set (no B10 cirrus in L2A) for the single-pixel readout. */
   allBands: [
-    { id: "B01", name: "Coastal aerosol", nm: 443 },
-    { id: "B02", name: "Blue", nm: 490 },
-    { id: "B03", name: "Green", nm: 560 },
-    { id: "B04", name: "Red", nm: 665 },
-    { id: "B05", name: "Red edge 1", nm: 705 },
-    { id: "B06", name: "Red edge 2", nm: 740 },
-    { id: "B07", name: "Red edge 3", nm: 783 },
-    { id: "B08", name: "NIR", nm: 842 },
-    { id: "B8A", name: "Narrow NIR", nm: 865 },
-    { id: "B09", name: "Water vapour", nm: 945 },
-    { id: "B11", name: "SWIR 1", nm: 1610 },
-    { id: "B12", name: "SWIR 2", nm: 2190 },
+    { id: "B01", nm: 443 },
+    { id: "B02", nm: 490 },
+    { id: "B03", nm: 560 },
+    { id: "B04", nm: 665 },
+    { id: "B05", nm: 705 },
+    { id: "B06", nm: 740 },
+    { id: "B07", nm: 783 },
+    { id: "B08", nm: 842 },
+    { id: "B8A", nm: 865 },
+    { id: "B09", nm: 945 },
+    { id: "B11", nm: 1610 },
+    { id: "B12", nm: 2190 },
   ],
   attribution: "Sentinel-2 L2A via Microsoft Planetary Computer",
 };
+// Band names follow the interface language (locale keys bands.B1…B12, B8A)
+for (const b of PC.allBands) {
+  Object.defineProperty(b, "name", { get: () => t(`bands.${b.id.replace(/^B0/, "B")}`), enumerable: true });
+}
 
 const TILES = "https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{level}/{col}/{row}@1x";
 const GAMMA = "Gamma RGB 3.7 Saturation 1.5 Sigmoidal RGB 15 0.35";
@@ -72,18 +77,22 @@ export function pcTileTemplate(item, presetId) {
  */
 export const toReflectance = (dn, baseline) => (dn - (Number(baseline) >= 4 ? 1000 : 0)) / 10000;
 
-/** Sentinel-2 Scene Classification Layer (SCL) codes. */
+/** Sentinel-2 Scene Classification Layer (SCL) codes; names: scl.<code> in the locales (sclName). */
 export const SCL = {
-  0: { label: "No data", valid: false },
-  1: { label: "Saturated / defective", valid: false },
-  2: { label: "Dark area / shadow", valid: false },
-  3: { label: "Cloud shadow", valid: false },
-  4: { label: "Vegetation", valid: true },
-  5: { label: "Bare soil", valid: true },
-  6: { label: "Water", valid: true },
-  7: { label: "Unclassified", valid: true },
-  8: { label: "Cloud (medium)", valid: false },
-  9: { label: "Cloud (high)", valid: false },
-  10: { label: "Thin cirrus", valid: false },
-  11: { label: "Snow / ice", valid: false },
+  0: { valid: false },
+  1: { valid: false },
+  2: { valid: false },
+  3: { valid: false },
+  4: { valid: true },
+  5: { valid: true },
+  6: { valid: true },
+  7: { valid: true },
+  8: { valid: false },
+  9: { valid: false },
+  10: { valid: false },
+  11: { valid: false },
 };
+
+/** Translated SCL class name ("Vegetation", "Cloud (high)"…). */
+export const sclName = (code) => (SCL[code] ? t(`scl.${code}`) : t("scl.unknown"));
+

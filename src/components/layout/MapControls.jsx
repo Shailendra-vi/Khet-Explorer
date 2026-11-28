@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { House, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { watch } from "@arcgis/core/core/reactiveUtils.js";
 import Graphic from "@arcgis/core/Graphic.js";
 import Point from "@arcgis/core/geometry/Point.js";
@@ -30,6 +31,7 @@ function CtrlButton({ label, onClick, disabled, children, className }) {
 }
 
 export function MapControls() {
+  const { t } = useTranslation();
   const view = useMapView();
   const phase = useAppStore((s) => s.phase);
   const showToast = useAppStore((s) => s.showToast);
@@ -62,17 +64,17 @@ export function MapControls() {
   };
 
   const locate = () => {
-    if (!navigator.geolocation) return showToast("Location isn't available in this browser.", "warn");
-    if (!window.isSecureContext) return showToast("Location needs a secure page (https or localhost).", "warn");
+    if (!navigator.geolocation) return showToast(t("locate.unavailable"), "warn");
+    if (!window.isSecureContext) return showToast(t("locate.insecure"), "warn");
     setLocating(true);
     const fail = (err) => {
       setLocating(false);
       const msg =
         err?.code === 1
-          ? "Location permission is blocked for this site. Allow it in the browser's address bar, then try again."
+          ? t("locate.blocked")
           : err?.code === 3
-            ? "Finding your location took too long. Try again."
-            : "Couldn't get your location. Is location turned on in your device settings?";
+            ? t("locate.timeout")
+            : t("locate.failed");
       showToast(msg, "warn");
     };
     // Precise first (phones: GPS); on timeout/unavailable fall back to Wi-Fi/IP location (laptops often have no GPS)
@@ -97,27 +99,27 @@ export function MapControls() {
       className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2 md:flex"
     >
       <div className="glass flex flex-col overflow-hidden rounded-2xl">
-        <CtrlButton label="Zoom in" disabled={!view || !state.zin} onClick={() => flyTo(view, { zoom: Math.round(view.zoom) + 1 }, { duration: 350, easing: "ease-out" })}>
+        <CtrlButton label={t("controls.zoomIn")} disabled={!view || !state.zin} onClick={() => flyTo(view, { zoom: Math.round(view.zoom) + 1 }, { duration: 350, easing: "ease-out" })}>
           <Plus className="h-[18px] w-[18px]" />
         </CtrlButton>
         <div className="mx-2 h-px bg-white/10" />
-        <CtrlButton label="Zoom out" disabled={!view || !state.zout} onClick={() => flyTo(view, { zoom: Math.round(view.zoom) - 1 }, { duration: 350, easing: "ease-out" })}>
+        <CtrlButton label={t("controls.zoomOut")} disabled={!view || !state.zout} onClick={() => flyTo(view, { zoom: Math.round(view.zoom) - 1 }, { duration: 350, easing: "ease-out" })}>
           <Minus className="h-[18px] w-[18px]" />
         </CtrlButton>
       </div>
       <div className="glass flex flex-col overflow-hidden rounded-2xl">
-        <CtrlButton label="Back to India" disabled={!view} onClick={() => flyTo(view, { ...INDIA_HOME, rotation: 0 }, { duration: 1800 })}>
+        <CtrlButton label={t("controls.home")} disabled={!view} onClick={() => flyTo(view, { ...INDIA_HOME, rotation: 0 }, { duration: 1800 })}>
           <House className="h-[18px] w-[18px]" />
         </CtrlButton>
         <div className="mx-2 h-px bg-white/10" />
-        <CtrlButton label="My location" disabled={!view} onClick={locate}>
+        <CtrlButton label={t("controls.myLocation")} disabled={!view} onClick={locate}>
           <LocateFixed className={cn("h-[18px] w-[18px]", locating && "animate-spin text-teal-glow")} />
         </CtrlButton>
       </div>
       <AnimatePresence>
         {rotated && (
           <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} className="glass overflow-hidden rounded-2xl">
-            <CtrlButton label="Reset north" onClick={() => flyTo(view, { rotation: 0 }, { duration: 500 })}>
+            <CtrlButton label={t("controls.resetNorth")} onClick={() => flyTo(view, { rotation: 0 }, { duration: 500 })}>
               <Navigation2 className="h-[18px] w-[18px] text-sun-400" style={{ transform: `rotate(${-state.rotation}deg)` }} />
             </CtrlButton>
           </motion.div>

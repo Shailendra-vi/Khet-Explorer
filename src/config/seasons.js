@@ -2,14 +2,16 @@
  * Indian cropping seasons. Each season produces a "best scene near peak growth"
  * mosaic rule for the Sentinel-2 layer.
  */
+import { t as tr } from "@/i18n";
+
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export const TEMPLATES = [
-  // startMonth is 0-based; season may cross the year boundary.
-  { key: "kharif", name: "Kharif", hint: "Monsoon crops · rice, cotton, soybean", start: [5, 1], end: [9, 31], peak: [8, 15], maxCloud: 0.3 },
-  { key: "rabi", name: "Rabi", hint: "Winter crops · wheat, mustard, gram", start: [10, 1], end: [3, 15], peak: [1, 1], maxCloud: 0.1, crossesYear: true },
-  { key: "zaid", name: "Zaid", hint: "Summer crops · vegetables, melons, fodder", start: [2, 15], end: [5, 15], peak: [4, 1], maxCloud: 0.1 },
+  // startMonth is 0-based; season may cross the year boundary. Names and hints: seasons.<key>.* in the locales.
+  { key: "kharif", start: [5, 1], end: [9, 31], peak: [8, 15], maxCloud: 0.3 },
+  { key: "rabi", start: [10, 1], end: [3, 15], peak: [1, 1], maxCloud: 0.1, crossesYear: true },
+  { key: "zaid", start: [2, 15], end: [5, 15], peak: [4, 1], maxCloud: 0.1 },
 ];
 
 /** Seasons whose dates overlap the archive window (Views keeps roughly the last 14 months). */
@@ -26,12 +28,13 @@ export function getAvailableSeasons(now = new Date(), archiveMonths = 14) {
       if (start > now || end < archiveStart) continue;
       const clippedStart = start < archiveStart ? archiveStart : start;
       const clippedEnd = end > now ? now : end;
-      const label = t.crossesYear ? `${t.name} ${year}–${String(endYear).slice(2)}` : `${t.name} ${year}`;
+      const name = seasonName(t.key);
+      const label = t.crossesYear ? `${name} ${year}–${String(endYear).slice(2)}` : `${name} ${year}`;
       out.push({
         id: `${t.key}-${year}`,
         key: t.key,
         label,
-        hint: t.hint,
+        hint: tr(`seasons.${t.key}.hint`),
         ongoing: end > now,
         start: iso(clippedStart),
         end: iso(clippedEnd),
@@ -55,8 +58,8 @@ export function getSeasonBands(from, to) {
       if (end < from || start > to) continue;
       out.push({
         key: t.key,
-        name: t.name,
-        label: t.crossesYear ? `${t.name} ${String(year).slice(2)}–${String(year + 1).slice(2)}` : `${t.name} ${year}`,
+        name: seasonName(t.key),
+        label: t.crossesYear ? `${seasonName(t.key)} ${String(year).slice(2)}–${String(year + 1).slice(2)}` : `${seasonName(t.key)} ${year}`,
         start: start < from ? from : start,
         end: end > to ? to : end,
         fullStart: start, // unclipped season dates
@@ -78,7 +81,19 @@ export function inSeason(ms, key) {
   return t.crossesYear ? m >= s || m <= e : m >= s && m <= e;
 }
 
-export const LATEST = { id: "latest", label: "Latest clear view", hint: "Best recent cloud-free pixels" };
+/** Translated season name ("Kharif" / "खरीफ़"). */
+export const seasonName = (key) => tr(`seasons.${key}.name`);
+
+/** The default "season": getters so the text follows the current language. */
+export const LATEST = {
+  id: "latest",
+  get label() {
+    return tr("seasons.latest.label");
+  },
+  get hint() {
+    return tr("seasons.latest.hint");
+  },
+};
 
 /** Mosaic rule for a season (null = service default "best" mosaic). */
 export function seasonMosaicRule(season) {

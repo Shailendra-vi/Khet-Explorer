@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChartSpline as LineChart, Cloud, Crosshair, Loader2, MousePointerClick } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Segmented } from "@/components/ui/Segmented";
+import { sclName } from "@/config/planetary";
 import { CropTimeline } from "./CropTimeline";
 import { cancelTimeseries, loadTimeseries, useTimeseriesStore } from "./timeseries";
 import Graphic from "@arcgis/core/Graphic.js";
@@ -13,12 +15,13 @@ import { Hint, PanelSection } from "@/components/ui/PanelSection";
 import { formatDate, formatLatLon } from "@/lib/format";
 import { readPixel } from "./pixel";
 
+/** NDVI classes; names: pixel.classes.<key> */
 const NDVI_CLASSES = [
-  { max: 0, label: "Water / built-up", color: "#64748b" },
-  { max: 0.2, label: "Bare soil or harvested", color: "#d8b365" },
-  { max: 0.35, label: "Sparse or stressed crop", color: "#e9d66b" },
-  { max: 0.55, label: "Moderate vegetation", color: "#7fc97f" },
-  { max: Infinity, label: "Dense, healthy crop", color: "#1a9850" },
+  { max: 0, key: "water", color: "#64748b" },
+  { max: 0.2, key: "bare", color: "#d8b365" },
+  { max: 0.35, key: "sparse", color: "#e9d66b" },
+  { max: 0.55, key: "moderate", color: "#7fc97f" },
+  { max: Infinity, key: "dense", color: "#1a9850" },
 ];
 const classify = (v) => NDVI_CLASSES.find((c) => v <= c.max);
 
@@ -47,15 +50,16 @@ function Gauge({ label, value, gradient }) {
   );
 }
 
-const TABS = [
-  { value: "timeline", label: <><LineChart className="h-3.5 w-3.5" /> Crop timeline</> },
-  { value: "pixel", label: <><Crosshair className="h-3.5 w-3.5" /> Pixel</> },
-];
 
 const sameSpot = (a, b) => a && b && Math.abs(a.lon - b.lon) < 1e-7 && Math.abs(a.lat - b.lat) < 1e-7;
 
 /** Inspect a clicked spot: crop-health timeline or a single pixel (both from Planetary Computer L2A). */
 export function InspectPanel() {
+  const { t } = useTranslation();
+  const TABS = [
+    { value: "timeline", label: <><LineChart className="h-3.5 w-3.5" /> {t("inspect.tabTimeline")}</> },
+    { value: "pixel", label: <><Crosshair className="h-3.5 w-3.5" /> {t("inspect.tabPixel")}</> },
+  ];
   const view = useMapView();
   const [tab, setTab] = useState("timeline");
   const point = useAppStore((s) => s.inspectAt); // { lon, lat } of the last click (in the store so links can share it)
@@ -123,6 +127,7 @@ export function InspectPanel() {
 }
 
 function PixelView({ state }) {
+  const { t } = useTranslation();
   const { status, point, data } = state;
   const cls = data?.ndvi != null ? classify(data.ndvi) : null;
 
@@ -133,13 +138,13 @@ function PixelView({ state }) {
           <motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ repeat: Infinity, duration: 2.2 }}>
             <Crosshair className="mb-3 h-8 w-8 text-leaf-300" />
           </motion.div>
-          <p className="text-sm font-medium text-white">Click anywhere on the map</p>
-          <p className="mt-1 text-xs text-white/50">We'll read the Sentinel-2 pixel there and estimate crop health.</p>
+          <p className="text-sm font-medium text-white">{t("pixel.clickAnywhere")}</p>
+          <p className="mt-1 text-xs text-white/50">{t("pixel.clickHint")}</p>
         </div>
       )}
 
       {status !== "idle" && (
-        <PanelSection title="Location">
+        <PanelSection title={t("pixel.location")}>
           <p className="font-mono text-xs tabular-nums text-white/80">{formatLatLon(point?.lat, point?.lon)}</p>
         </PanelSection>
       )}
@@ -147,17 +152,17 @@ function PixelView({ state }) {
       <AnimatePresence mode="wait">
         {status === "loading" && (
           <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-xs text-white/60">
-            <Loader2 className="h-4 w-4 animate-spin text-teal-glow" /> Reading pixel values…
+            <Loader2 className="h-4 w-4 animate-spin text-teal-glow" /> {t("pixel.reading")}
           </motion.div>
         )}
         {status === "empty" && (
           <motion.p key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-white/60">
-            No clear Sentinel-2 pass found here for this period. Try another spot or switch to "Latest clear view".
+            {t("pixel.empty", { latest: t("seasons.latest.label") })}
           </motion.p>
         )}
         {status === "error" && (
           <motion.p key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-red-300">
-            Couldn't read this pixel. The data service may be busy, so try again.
+            {t("pixel.error")}
           </motion.p>
         )}
         {status === "done" && data && (
@@ -166,18 +171,18 @@ function PixelView({ state }) {
               <div className="flex items-center gap-3 rounded-2xl p-4 ring-1 ring-white/10" style={{ background: `linear-gradient(135deg, ${cls.color}33, transparent)` }}>
                 <span className="h-10 w-10 shrink-0 rounded-xl" style={{ background: cls.color }} />
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45">Looks like</p>
-                  <p className="text-[15px] font-semibold text-white">{cls.label}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45">{t("pixel.looksLike")}</p>
+                  <p className="text-[15px] font-semibold text-white">{t(`pixel.classes.${cls.key}`)}</p>
                 </div>
               </div>
             )}
 
             <div className="space-y-4">
-              <Gauge label="NDVI · vegetation" value={data.ndvi} gradient="linear-gradient(90deg,#64748b,#d8b365 50%,#7fc97f 70%,#1a9850)" />
-              <Gauge label="NDMI · moisture" value={data.ndmi} gradient="linear-gradient(90deg,#b2182b,#fddbc7 50%,#67a9cf 75%,#2166ac)" />
+              <Gauge label={t("pixel.ndviGauge")} value={data.ndvi} gradient="linear-gradient(90deg,#64748b,#d8b365 50%,#7fc97f 70%,#1a9850)" />
+              <Gauge label={t("pixel.ndmiGauge")} value={data.ndmi} gradient="linear-gradient(90deg,#b2182b,#fddbc7 50%,#67a9cf 75%,#2166ac)" />
             </div>
 
-            <PanelSection title="Spectral signature">
+            <PanelSection title={t("pixel.spectral")}>
               <div className="flex h-24 items-end gap-1">
                 {data.bands.map((band, i) => {
                   const v = Math.max(0, data.reflectance[i] ?? 0);
@@ -202,10 +207,10 @@ function PixelView({ state }) {
                   </span>
                 ))}
               </div>
-              <p className="text-[10px] text-white/40">Surface reflectance per band (hover a bar for details).</p>
+              <p className="text-[10px] text-white/40">{t("pixel.spectralHint")}</p>
             </PanelSection>
 
-            <PanelSection title="Scene">
+            <PanelSection title={t("pixel.scene")}>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5">
                   <CalendarDays className="h-3.5 w-3.5 text-sun-400" />
@@ -213,12 +218,12 @@ function PixelView({ state }) {
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5">
                   <Cloud className="h-3.5 w-3.5 text-sky-glow" />
-                  <span className="text-white/80">{data.cloud == null ? "—" : `${Math.round(data.cloud * 100)}% cloud`}</span>
+                  <span className="text-white/80">{data.cloud == null ? "—" : t("common.cloudPct", { pct: Math.round(data.cloud * 100) })}</span>
                 </div>
               </div>
               <p className={`text-[11px] ${data.clear ? "text-leaf-300/80" : "text-sun-400"}`}>
-                Pixel classified as: {data.sclLabel.toLowerCase()}
-                {!data.clear && " (values may be unreliable)"}
+                {t("pixel.classified", { what: sclName(data.scl).toLowerCase() })}
+                {!data.clear && ` ${t("pixel.unreliable")}`}
               </p>
             </PanelSection>
           </motion.div>
@@ -226,8 +231,7 @@ function PixelView({ state }) {
       </AnimatePresence>
 
       <Hint icon={MousePointerClick}>
-        Reads the pass the map is showing: the locked date, the selected season's clearest pass, or the latest clear one.
-        Values are Level-2A surface reflectance from Planetary Computer, and repeat clicks on the same spot are instant.
+        {t("pixel.hint")}
       </Hint>
     </div>
   );

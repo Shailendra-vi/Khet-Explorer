@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useAppStore } from "@/store/useAppStore";
+import { useTranslation } from "react-i18next";
+import { formatDate } from "@/lib/format";
 import { filterScenes, pickScene, stepScene, useScenesStore } from "./scenes";
 import { SatBadge, cloudColor } from "./SceneCard";
 import { cn } from "@/lib/utils";
 
 /** Month-grouped list of scenes (the "list" timeline view). */
 export function SceneList() {
+  const { t, i18n } = useTranslation();
   const scenes = useScenesStore((s) => s.scenes);
   const filter = useAppStore((s) => s.sceneFilter);
   const selected = useAppStore((s) => s.scene?.name);
@@ -14,12 +17,12 @@ export function SceneList() {
   const groups = useMemo(() => {
     const out = [];
     for (const s of filterScenes(scenes, filter)) {
-      const key = new Date(s.date).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+      const key = formatDate(s.date, { month: "long", year: "numeric" });
       if (out.at(-1)?.key !== key) out.push({ key, items: [] });
       out.at(-1).items.push(s);
     }
     return out;
-  }, [scenes, filter]);
+  }, [scenes, filter, i18n.resolvedLanguage]);
 
   // Keep the selected row in view
   useEffect(() => {
@@ -32,7 +35,7 @@ export function SceneList() {
     <div
       ref={ref}
       tabIndex={0}
-      aria-label="Scenes list. Use up and down arrows to step through dates."
+      aria-label={t("scenesPanel.listAria")}
       onKeyDown={(e) => {
         if (e.key === "ArrowUp") (e.preventDefault(), stepScene(+1));
         if (e.key === "ArrowDown") (e.preventDefault(), stepScene(-1));
@@ -59,7 +62,7 @@ export function SceneList() {
                   >
                     <span className="w-9 text-center">
                       <span className="block text-base font-semibold leading-none text-white">{d.getDate()}</span>
-                      <span className="text-[10px] uppercase text-white/40">{d.toLocaleDateString("en-IN", { weekday: "short" })}</span>
+                      <span className="text-[10px] uppercase text-white/40">{formatDate(s.date, { weekday: "short" })}</span>
                     </span>
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">

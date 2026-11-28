@@ -8,6 +8,7 @@ import { sketchLayer, labelLayer } from "@/map/engine";
 import { labelPoint, loadGeometryOps, measureGeometry } from "@/lib/geometry";
 import { formatArea, formatLength } from "@/lib/format";
 import { useAppStore } from "@/store/useAppStore";
+import { t } from "@/i18n";
 
 export const SYMBOLS = {
   polygon: { type: "simple-fill", color: [52, 211, 153, 0.16], outline: { color: [110, 231, 183, 1], width: 2 } },
@@ -26,7 +27,7 @@ export const useDrawStore = create(() => ({
 
 let svm = null;
 let counters = { polygon: 0, polyline: 0, point: 0 };
-const NAMES = { polygon: "Field", polyline: "Line", point: "Point" };
+const NAMES = { polygon: "draw.names.field", polyline: "draw.names.line", point: "draw.names.point" }; // translation keys
 
 function labelText(shape) {
   const { areaUnit, lengthUnit } = useAppStore.getState();
@@ -39,7 +40,7 @@ function labelText(shape) {
 export function refreshShapes() {
   const shapes = sketchLayer.graphics.toArray().map((g) => ({
     id: g.uid,
-    name: g.attributes?.name ?? "Shape",
+    name: g.attributes?.name ?? t("draw.names.shape"),
     type: g.geometry?.type,
     ...measureGeometry(g.geometry),
   }));
@@ -87,7 +88,7 @@ export function getSketch(view) {
     if (e.state === "complete") {
       const type = e.graphic.geometry.type;
       counters[type] = (counters[type] ?? 0) + 1;
-      e.graphic.attributes = { name: `${NAMES[type] ?? "Shape"} ${counters[type]}` };
+      e.graphic.attributes = { name: `${t(NAMES[type] ?? "draw.names.shape")} ${counters[type]}` };
       useDrawStore.setState({ creating: null, live: null });
       refreshShapes();
     }

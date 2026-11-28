@@ -10,15 +10,17 @@
  *  - UI updates are batched (every 300 ms), so the chart redraws a handful of times while loading.
  */
 import { create } from "zustand";
-import { PC, SCL, toReflectance } from "@/config/planetary";
+import { PC, SCL, sclName, toReflectance } from "@/config/planetary";
 import { searchAt, pointValues } from "@/lib/planetary";
 import { loadSpot, saveSpot } from "./seriesStorage";
+import { t as tr } from "@/i18n";
 
-export const RANGES = [
-  { value: 1, label: "1 yr" },
-  { value: 2, label: "2 yrs" },
-  { value: 3, label: "3 yrs" },
-];
+export const RANGES = [1, 2, 3].map((value) => ({
+  value,
+  get label() {
+    return tr("ranges.years", { count: value });
+  },
+}));
 
 const CONCURRENCY = 16;
 const FLUSH_MS = 300;
@@ -68,7 +70,7 @@ function toPoint(item, values) {
   };
 }
 
-const withLabel = (p) => ({ ...p, sclLabel: SCL[p.scl]?.label ?? "Unknown" });
+const withLabel = (p) => ({ ...p, sclLabel: sclName(p.scl) });
 
 /** Small promise pool so at most `concurrency` requests are in flight. */
 async function pool(items, worker, concurrency, signal) {

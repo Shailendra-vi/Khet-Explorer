@@ -1,11 +1,13 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+/* Hindi: only the Devanagari subset downloads, and only when Devanagari text is on screen (unicode-range) */
+@import "@fontsource-variable/noto-sans-devanagari";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ───────────────────────── Design tokens ───────────────────────── */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Devanagari Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces (dark-first, cool slate) */
   --color-ink-950: #07090d;
@@ -124,7 +126,7 @@
 /* Unlayered on purpose: beats Calcite's anonymous @layer, which ArcGIS still injects. */
 :root {
   color-scheme: dark;
-  --calcite-font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --calcite-font-family: "Inter Variable", "Noto Sans Devanagari Variable", ui-sans-serif, system-ui, sans-serif;
   --calcite-color-brand: #34d399;
   --calcite-color-focus: #2dd4bf;
   --arcgis-view-color-focus: #2dd4bf;
@@ -149,6 +151,12 @@ body {
 
 #root {
   isolation: isolate;
+}
+
+/* Devanagari: letter-spacing pulls apart joined letters (and uppercase means nothing), so Tailwind
+   tracking-* is switched off in Hindi. Unlayered, so it beats the utilities layer. */
+html:lang(hi) [class*="tracking-"] {
+  letter-spacing: normal;
 }
 
 arcgis-map {

@@ -10,7 +10,7 @@
  *  - a crop season selected    → the clearest pass in that season window
  *  - otherwise                  → the most recent clear pass (last 90 days)
  */
-import { PC, SCL, toReflectance } from "@/config/planetary";
+import { PC, SCL, sclName, toReflectance } from "@/config/planetary";
 import { searchAt, pointValues } from "@/lib/planetary";
 import { getAvailableSeasons } from "@/config/seasons";
 
@@ -54,7 +54,7 @@ export async function readPixel(location, mapState, signal) {
       ndvi: nd(b("B08"), b("B04")),
       ndmi: nd(b("B08"), b("B11")),
       scl,
-      sclLabel: SCL[scl]?.label ?? "Unknown",
+      sclLabel: sclName(scl),
       clear: !!SCL[scl]?.valid,
     };
     if (result.clear || mapState.scene) return result; // locked scene: show it even if cloudy

@@ -1,29 +1,15 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/useAppStore";
 
+/** Tour stops; text: tour.<key>.title / .body */
 const STEPS = [
-  {
-    target: "rail",
-    title: "Your toolbox",
-    body: "Switch imagery, browse real satellite passes by date, colour fields by crop health, draw your farm, measure land, inspect a field over time, or analyse a whole field. Keys 1–7 work too.",
-  },
-  {
-    target: "layer-chip",
-    title: "What you're looking at",
-    body: "Live Sentinel-2 imagery at 10 m per pixel, loaded once you zoom in to district level. The dot pulses while imagery streams in. The eye button (or V) removes it to show the plain basemap.",
-  },
-  {
-    target: "status",
-    title: "Pick a crop season",
-    body: "Jump between Kharif, Rabi and Zaid: we show the clearest scene nearest each season's peak growth.",
-  },
-  {
-    target: "controls",
-    title: "Get around",
-    body: "Zoom, fly back to India, or find your own location. Drag to pan; right-drag to rotate.",
-  },
+  { target: "rail", key: "rail" },
+  { target: "layer-chip", key: "layer" },
+  { target: "status", key: "season" },
+  { target: "controls", key: "controls" },
 ];
 
 function useTargetRect(target) {
@@ -47,6 +33,7 @@ function useTargetRect(target) {
 }
 
 export function Tour() {
+  const { t } = useTranslation();
   const stepIndex = useAppStore((s) => s.tourStep);
   const setTourStep = useAppStore((s) => s.setTourStep);
   // Steps whose targets are hidden (e.g. on mobile) are skipped.
@@ -84,7 +71,7 @@ export function Tour() {
   const last = stepIndex === steps.length - 1;
 
   return (
-    <div className="absolute inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Quick tour">
+    <div className="absolute inset-0 z-[70]" role="dialog" aria-modal="true" aria-label={t("topbar.tour")}>
       <svg className="absolute inset-0 h-full w-full" onClick={() => setTourStep(null)}>
         <defs>
           <mask id="tour-mask">
@@ -126,19 +113,19 @@ export function Tour() {
           className="glass absolute rounded-2xl p-4"
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-leaf-300">
-            Step {stepIndex + 1} of {steps.length}
+            {t("tour.step", { n: stepIndex + 1, total: steps.length })}
           </p>
-          <h3 className="mt-1 text-[15px] font-semibold text-white">{step.title}</h3>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-white/65">{step.body}</p>
+          <h3 className="mt-1 text-[15px] font-semibold text-white">{t(`tour.${step.key}.title`)}</h3>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-white/65">{t(`tour.${step.key}.body`)}</p>
           <div className="mt-4 flex items-center justify-between">
             <button onClick={() => setTourStep(null)} className="text-xs text-white/45 outline-none hover:text-white focus-visible:text-white">
-              Skip tour
+              {t("tour.skip")}
             </button>
             <div className="flex gap-1.5">
               {stepIndex > 0 && (
                 <button
                   onClick={() => setTourStep(stepIndex - 1)}
-                  aria-label="Previous"
+                  aria-label={t("common.previous")}
                   className="grid h-8 w-8 place-items-center rounded-lg text-white/70 ring-1 ring-white/15 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-teal-glow"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -148,7 +135,7 @@ export function Tour() {
                 onClick={() => setTourStep(last ? null : stepIndex + 1)}
                 className="flex h-8 items-center gap-1.5 rounded-lg bg-leaf-300 px-3 text-xs font-semibold text-ink-950 outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white"
               >
-                {last ? "Let's go" : "Next"} {!last && <ArrowRight className="h-3.5 w-3.5" />}
+                {last ? t("tour.done") : t("common.next")} {!last && <ArrowRight className="h-3.5 w-3.5" />}
               </button>
             </div>
           </div>

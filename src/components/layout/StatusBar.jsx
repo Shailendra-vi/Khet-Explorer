@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarRange, Check, ChevronUp, MousePointer2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/useAppStore";
 import { formatDate, formatLatLon } from "@/lib/format";
 import { getAvailableSeasons, LATEST } from "@/config/seasons";
@@ -10,13 +11,14 @@ import { cn } from "@/lib/utils";
 const metersPerPixel = (zoom, lat = 20) => (156543.03 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
 
 function Coordinates() {
+  const { t } = useTranslation();
   const cursor = useAppStore((s) => s.cursor);
   const zoom = useAppStore((s) => s.zoom);
   const mpp = zoom != null ? metersPerPixel(zoom, cursor?.lat ?? 20) : null;
   return (
     <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-white/70">
       <MousePointer2 className="h-3 w-3 text-white/40" />
-      <span className="min-w-[170px]">{cursor ? formatLatLon(cursor.lat, cursor.lon) : "Move over the map"}</span>
+      <span className="min-w-[170px]">{cursor ? formatLatLon(cursor.lat, cursor.lon) : t("status.moveOverMap")}</span>
       <span className="text-white/25">|</span>
       <span className="min-w-[64px]">{mpp == null ? "—" : mpp >= 1000 ? `${(mpp / 1000).toFixed(1)} km/px` : `${mpp.toFixed(mpp < 10 ? 1 : 0)} m/px`}</span>
     </div>
@@ -24,6 +26,7 @@ function Coordinates() {
 }
 
 export function SeasonPicker({ placement = "up", className }) {
+  const { t } = useTranslation();
   const seasonId = useAppStore((s) => s.seasonId);
   const setSeason = useAppStore((s) => s.setSeason);
   const [open, setOpen] = useState(false);
@@ -32,7 +35,7 @@ export function SeasonPicker({ placement = "up", className }) {
   const seasons = [LATEST, ...getAvailableSeasons()];
   const found = seasons.find((s) => s.id === seasonId) ?? LATEST;
   // A locked scene overrides the season mosaic; picking a season unlocks it.
-  const current = scene ? { ...found, id: "__scene", label: `Pass · ${formatDate(scene.date)}` } : found;
+  const current = scene ? { ...found, id: "__scene", label: t("status.pass", { date: formatDate(scene.date) }) } : found;
 
   useEffect(() => {
     if (!open) return;
@@ -80,7 +83,7 @@ export function SeasonPicker({ placement = "up", className }) {
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 text-xs font-medium text-white">
                       {s.label}
-                      {s.ongoing && <span className="rounded-full bg-leaf-400/15 px-1.5 text-[9px] font-semibold uppercase text-leaf-300">ongoing</span>}
+                      {s.ongoing && <span className="rounded-full bg-leaf-400/15 px-1.5 text-[9px] font-semibold uppercase text-leaf-300">{t("seasons.ongoing")}</span>}
                     </span>
                     <span className="block text-[11px] text-white/45">{s.hint}</span>
                   </span>

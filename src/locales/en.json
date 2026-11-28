@@ -1,0 +1,639 @@
+{
+  "app": {
+    "name": "Khet Explorer",
+    "tagline": "India's farmland, from space"
+  },
+  "common": {
+    "closePanel": "Close panel",
+    "cloudPct": "{{pct}}% cloud",
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "previous": "Previous",
+    "next": "Next",
+    "retry": "Retry"
+  },
+  "topbar": {
+    "basemapOnly": "Basemap only",
+    "zoomInToLoad": "Zoom in to load",
+    "removeImagery": "Remove imagery (basemap only)",
+    "showImagery": "Show imagery",
+    "removeImageryAria": "Remove Sentinel-2 imagery from the map",
+    "showImageryAria": "Show Sentinel-2 imagery",
+    "tour": "Quick tour",
+    "tourAria": "Start quick tour",
+    "about": "About Khet Explorer",
+    "aboutAria": "About",
+    "language": "Language"
+  },
+  "imagery": {
+    "backToCurrent": "Back to current imagery",
+    "current": "Current imagery"
+  },
+  "rail": {
+    "tools": "Tools",
+    "soon": "soon",
+    "comingSoon": "{{tool}} · coming soon"
+  },
+  "tools": {
+    "imagery": {
+      "label": "Imagery",
+      "title": "Imagery & season",
+      "description": "Pick a band combination and crop season."
+    },
+    "scenes": {
+      "label": "Scenes & dates",
+      "title": "Scenes & dates",
+      "description": "Every satellite pass over this spot. Pick a real date."
+    },
+    "indices": {
+      "label": "Crop indices",
+      "title": "Crop health indices",
+      "description": "Colour the land by vegetation vigour or moisture."
+    },
+    "draw": {
+      "label": "Draw",
+      "title": "Draw & mark fields",
+      "description": "Outline fields and regions; areas update live."
+    },
+    "measure": {
+      "label": "Measure",
+      "title": "Measure",
+      "description": "Distances and areas, in hectares or acres."
+    },
+    "inspect": {
+      "label": "Inspect a field",
+      "title": "Inspect a field",
+      "description": "Click a field: its crop-health timeline, or a single pixel."
+    },
+    "area": {
+      "label": "Analyse a field",
+      "title": "Field analytics",
+      "description": "Draw or pick a field: its crop health over every pass, averaged over the whole field."
+    },
+    "ai": {
+      "label": "AI assistant"
+    }
+  },
+  "units": {
+    "ha": {
+      "short": "ha",
+      "long": "hectares"
+    },
+    "acre": {
+      "short": "ac",
+      "long": "acres"
+    },
+    "km2": {
+      "short": "km²",
+      "long": "sq. km"
+    },
+    "m2": {
+      "short": "m²",
+      "long": "sq. m"
+    },
+    "km": {
+      "short": "km",
+      "long": "kilometres"
+    },
+    "m": {
+      "short": "m",
+      "long": "metres"
+    },
+    "mi": {
+      "short": "mi",
+      "long": "miles"
+    }
+  },
+  "status": {
+    "moveOverMap": "Move over the map",
+    "pass": "Pass · {{date}}"
+  },
+  "seasons": {
+    "ongoing": "ongoing",
+    "kharif": {
+      "name": "Kharif",
+      "hint": "Monsoon crops · rice, cotton, soybean"
+    },
+    "rabi": {
+      "name": "Rabi",
+      "hint": "Winter crops · wheat, mustard, gram"
+    },
+    "zaid": {
+      "name": "Zaid",
+      "hint": "Summer crops · vegetables, melons, fodder"
+    },
+    "latest": {
+      "label": "Latest clear view",
+      "hint": "Best recent cloud-free pixels"
+    }
+  },
+  "zoomHint": {
+    "message": "Zoom in to load Sentinel-2 imagery",
+    "button": "Zoom in"
+  },
+  "locate": {
+    "unavailable": "Location isn't available in this browser.",
+    "insecure": "Location needs a secure page (https or localhost).",
+    "blocked": "Location permission is blocked for this site. Allow it in the browser's address bar, then try again.",
+    "timeout": "Finding your location took too long. Try again.",
+    "failed": "Couldn't get your location. Is location turned on in your device settings?"
+  },
+  "controls": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "home": "Back to India",
+    "myLocation": "My location",
+    "resetNorth": "Reset north"
+  },
+  "compare": {
+    "splitPosition": "Split position",
+    "exit": "Exit split compare",
+    "short": {
+      "left": "L",
+      "right": "R"
+    },
+    "side": {
+      "left": "left",
+      "right": "right"
+    },
+    "pickDate": "Pick a date",
+    "title": "Split compare",
+    "exitShort": "Exit",
+    "swap": "Swap sides",
+    "dragHint": "Drag the line on the map to compare. To change a date, tap its side, then click the chart.",
+    "nowPick": {
+      "left": "Now click a date on the chart for the left side.",
+      "right": "Now click a date on the chart for the right side."
+    },
+    "onTheMap": "On the map",
+    "button": "Compare",
+    "dates": "Compare dates"
+  },
+  "share": {
+    "linkCopied": "Link copied. It opens this exact view: place, imagery, dates and tool.",
+    "clipboardFailed": "Couldn't reach the clipboard. Copy the link from the address bar instead.",
+    "copied": "Copied",
+    "copyLink": "Copy link to this view",
+    "screenshot": "Screenshot",
+    "takeScreenshot": "Take a screenshot",
+    "imageCopied": "Screenshot copied. Paste it into a chat or document.",
+    "imageCopyFailed": "Couldn't copy the image. Use Download instead.",
+    "preview": "Screenshot preview",
+    "captureFailed": "Couldn't capture the map. Wait for the imagery to finish loading, then try again.",
+    "imageAlt": "Screenshot of the current map view",
+    "copyImage": "Copy image",
+    "download": "Download PNG",
+    "passGone": "The shared pass is no longer in the map archive, so showing the current imagery instead."
+  },
+  "screenshot": {
+    "versus": "{{a}} vs {{b}}",
+    "passOf": "Pass of {{date}}"
+  },
+  "bands": {
+    "B1": "Coastal aerosol",
+    "B2": "Blue",
+    "B3": "Green",
+    "B4": "Red",
+    "B5": "Red edge 1",
+    "B6": "Red edge 2",
+    "B7": "Red edge 3",
+    "B8": "NIR",
+    "B8A": "Narrow NIR",
+    "B9": "Water vapour",
+    "B10": "Cirrus",
+    "B11": "SWIR 1",
+    "B12": "SWIR 2"
+  },
+  "presets": {
+    "natural": {
+      "label": "Natural colour",
+      "blurb": "What your eye would see from orbit."
+    },
+    "agriculture": {
+      "label": "Agriculture",
+      "blurb": "Healthy crops glow bright green; bare soil turns mauve."
+    },
+    "cir": {
+      "label": "Colour infrared",
+      "blurb": "Vigorous vegetation shows as vivid red."
+    },
+    "swir": {
+      "label": "Short-wave IR",
+      "blurb": "Cuts through haze; highlights moisture and burn scars."
+    },
+    "ndvi": {
+      "label": "NDVI",
+      "long": "Vegetation health",
+      "blurb": "How green and vigorous the crop canopy is. The go-to crop health index.",
+      "legendMin": "Bare / water",
+      "legendMax": "Dense healthy crop"
+    },
+    "ndmi": {
+      "label": "NDMI",
+      "long": "Crop moisture",
+      "blurb": "Water content in leaves. Spots drought stress before it's visible.",
+      "legendMin": "Dry / stressed",
+      "legendMax": "Well watered"
+    }
+  },
+  "regions": {
+    "punjab": {
+      "name": "Punjab wheat belt",
+      "state": "Punjab",
+      "crop": "Wheat · Rice",
+      "note": "India's breadbasket: a patchwork of wheat (Rabi) and paddy (Kharif) fields."
+    },
+    "godavari": {
+      "name": "Godavari–Krishna delta",
+      "state": "Andhra Pradesh",
+      "crop": "Paddy",
+      "note": "Canal-fed rice bowl of the south, with aquaculture ponds along the coast."
+    },
+    "vidarbha": {
+      "name": "Vidarbha cotton",
+      "state": "Maharashtra",
+      "crop": "Cotton · Soybean",
+      "note": "Rain-fed black-soil cotton country. Crop health tracks the monsoon closely."
+    },
+    "nashik": {
+      "name": "Nashik vineyards",
+      "state": "Maharashtra",
+      "crop": "Grapes · Onion",
+      "note": "India's grape capital. Orchards and onion fields around the Godavari's source."
+    },
+    "kuttanad": {
+      "name": "Kuttanad backwaters",
+      "state": "Kerala",
+      "crop": "Paddy below sea level",
+      "note": "Farming below sea level: paddy polders laced with backwater canals."
+    }
+  },
+  "regionCard": {
+    "showing": "Showing: {{preset}}"
+  },
+  "splash": {
+    "loading": "Tuning in to Sentinel-2…"
+  },
+  "welcome": {
+    "aria": "Welcome",
+    "close": "Close welcome",
+    "badge": "Live Sentinel-2 imagery",
+    "title": "Explore India's farmland <hl>from space</hl>",
+    "intro": "Watch crops green up through Kharif and Rabi, spot stressed fields, and measure your land, all from the European Space Agency's Sentinel-2 satellites.",
+    "facts": {
+      "revisit": {
+        "label": "New pass",
+        "value": "~5 days"
+      },
+      "detail": {
+        "label": "Detail",
+        "value": "10 m pixels"
+      },
+      "bands": {
+        "label": "Bands",
+        "value": "13 spectral"
+      }
+    },
+    "flyTo": "Fly to a farming region",
+    "start": "Start exploring"
+  },
+  "legal": {
+    "disclaimer": "Independent project, not affiliated with or endorsed by ESA, the European Commission, Esri or Microsoft. Contains modified Copernicus Sentinel data 2015–{{year}}. Basemap © Esri and its partners. Crop-health readings are estimates, provided \"as is\" without warranty of any kind; do not rely on them for financial, legal, insurance or farming decisions."
+  },
+  "tour": {
+    "step": "Step {{n}} of {{total}}",
+    "skip": "Skip tour",
+    "done": "Let's go",
+    "rail": {
+      "title": "Your toolbox",
+      "body": "Switch imagery, browse real satellite passes by date, colour fields by crop health, draw your farm, measure land, inspect a field over time, or analyse a whole field. Keys 1–7 work too."
+    },
+    "layer": {
+      "title": "What you're looking at",
+      "body": "Live Sentinel-2 imagery at 10 m per pixel, loaded once you zoom in to district level. The dot pulses while imagery streams in. The eye button (or V) removes it to show the plain basemap."
+    },
+    "season": {
+      "title": "Pick a crop season",
+      "body": "Jump between Kharif, Rabi and Zaid: we show the clearest scene nearest each season's peak growth."
+    },
+    "controls": {
+      "title": "Get around",
+      "body": "Zoom, fly back to India, or find your own location. Drag to pan; right-drag to rotate."
+    }
+  },
+  "imageryPanel": {
+    "bands": "Band combination",
+    "season": "Crop season",
+    "display": "Display",
+    "showImagery": "Show Sentinel-2 imagery",
+    "showImageryHint": "Turn off for basemap only · shortcut V",
+    "opacity": "Imagery opacity",
+    "hint": "Imagery is Sentinel-2 Level-1C from Esri's public service, covering roughly the last 14 months. During the monsoon, cloud-free Kharif scenes can be rare."
+  },
+  "indicesPanel": {
+    "choose": "Choose an index",
+    "backToNatural": "Back to natural colour",
+    "hint": "Compare the same field across seasons: pick an index, then switch between Rabi and Kharif in the status bar. Green-up and harvest show clearly."
+  },
+  "scenesPanel": {
+    "onMap": "On map",
+    "list": "List",
+    "passesHere": "Passes over this spot",
+    "searchAgain": "Search again at map centre",
+    "zoomIn": "Zoom in to field level to list the satellite passes over the map centre.",
+    "passes": "Passes",
+    "match": "Match",
+    "clearest": "Clearest",
+    "error": "Couldn't reach the Sentinel-2 catalogue. Try the refresh button.",
+    "filter": "Filter",
+    "timeline": "Timeline",
+    "timelineHint": "The timeline floats over the map. Drag it by its handle to move it, and double-click the handle to snap it back. Use ← → to step between passes.",
+    "showTimeline": "Show timeline on map",
+    "hint": "A new pass arrives every few days. Bar height and colour show how clear each one is: tall and green means cloud-free. Passes only cover the last ~14 months.",
+    "listAria": "Scenes list. Use up and down arrows to step through dates."
+  },
+  "sceneCard": {
+    "mosaic": "Automatic best mosaic",
+    "mosaicHint": "Clearest recent pixels, stitched from many passes. Pick a date below to see one real pass.",
+    "onePass": "Showing one pass",
+    "tile": "Tile {{tile}}",
+    "copyId": "Copy scene ID",
+    "backToMosaic": "Back to best mosaic"
+  },
+  "filters": {
+    "season": "Season filter",
+    "all": "All",
+    "maxCloud": "Maximum cloud cover"
+  },
+  "strip": {
+    "aria": "Scene timeline",
+    "dragHint": "Drag to move · double-click to reset",
+    "move": "Move timeline",
+    "title": "Sentinel-2 passes",
+    "searching": "Searching…",
+    "matching": "{{n}} of {{total}} match · map centre",
+    "zoomToFind": "Zoom in to find passes",
+    "failed": "Search failed",
+    "older": "Older pass",
+    "newer": "Newer pass",
+    "asList": "Show as list in panel",
+    "toList": "Switch to list view",
+    "close": "Close timeline",
+    "zoomMessage": "Scenes are listed for the map centre at field level.",
+    "error": "Couldn't reach the Sentinel-2 catalogue.",
+    "looking": "Looking for passes over this spot…",
+    "onMap": "on map",
+    "hint": "Hover a pass for its date · click to show it on the map · ← → to step"
+  },
+  "draw": {
+    "names": {
+      "field": "Field",
+      "line": "Line",
+      "point": "Point",
+      "shape": "Shape"
+    },
+    "title": "Draw",
+    "tools": {
+      "polygon": {
+        "label": "Field",
+        "hint": "Click to add corners, double-click to finish."
+      },
+      "rectangle": {
+        "label": "Rectangle",
+        "hint": "Click and drag to draw a rectangle."
+      },
+      "circle": {
+        "label": "Circle",
+        "hint": "Click and drag from the centre."
+      },
+      "polyline": {
+        "label": "Line",
+        "hint": "Click to add points, double-click to finish."
+      },
+      "point": {
+        "label": "Point",
+        "hint": "Click once to drop a marker."
+      }
+    },
+    "escToCancel": "Press Esc to cancel.",
+    "yourShapes": "Your shapes",
+    "yourShapesN": "Your shapes · {{n}}",
+    "empty": "No shapes yet. Outline a field to see its area in hectares or acres.",
+    "polygonStats": "{{area}} · {{edge}} edge",
+    "marker": "Marker",
+    "delete": "Delete {{name}}",
+    "totalArea": "Total field area",
+    "undo": "Undo",
+    "redo": "Redo",
+    "clearAll": "Clear all",
+    "hint": "Click a shape in the list to zoom to it and edit its corners. To chart a field's crop health, open Analyse a field (key 7)."
+  },
+  "measure": {
+    "distance": "Distance",
+    "area": "Area",
+    "perimeter": "Perimeter",
+    "placingArea": "Click to add corners on the map. Double-click to finish the shape.",
+    "placingDistance": "Click points on the map to measure along a path. Double-click to finish.",
+    "finished": "Measurement finished. Drag its points to adjust, or start a new one.",
+    "result": "Result",
+    "new": "New measurement",
+    "clear": "Clear",
+    "hint": "Measurements are geodesic (on the Earth's curved surface). 1 hectare ≈ 2.47 acres. Need to keep a field outline? Use the Draw tool instead."
+  },
+  "ndvi": {
+    "water": "water or built-up",
+    "bare": "bare or harvested",
+    "sparse": "sparse or emerging crop",
+    "moderate": "moderate growth",
+    "dense": "dense, healthy crop"
+  },
+  "summary": {
+    "season": {
+      "strong": "{{season}}: a strong crop, peaking at NDVI {{peak}} around {{date}}.",
+      "moderate": "{{season}}: a moderate crop, peaking at NDVI {{peak}} around {{date}}.",
+      "weak": "{{season}}: a weak crop, peaking at NDVI {{peak}} around {{date}}."
+    },
+    "harvested": "Likely harvested by {{date}} (NDVI fell below 0.35).",
+    "latest": "Latest clear view ({{date}}): NDVI {{ndvi}}, {{label}}, {{trend}}.",
+    "latestNewCrop": "Latest clear view ({{date}}): NDVI {{ndvi}}, {{label}}, {{trend}} (a new crop may be coming up).",
+    "trend": {
+      "steady": "steady",
+      "rising": "rising",
+      "falling": "falling"
+    },
+    "title": "What the satellite saw",
+    "chip": "{{season}} · peak {{peak}}",
+    "skipped_one": "{{count}} cloudy or hazy date hidden from the line.",
+    "skipped_other": "{{count}} cloudy or hazy dates hidden from the line."
+  },
+  "scorecard": {
+    "title": "Season scorecard",
+    "sameTiming": "same timing",
+    "daysLater_one": "{{count}} day later",
+    "daysLater_other": "{{count}} days later",
+    "daysEarlier_one": "{{count}} day earlier",
+    "daysEarlier_other": "{{count}} days earlier",
+    "vs": "vs {{season}} · peak {{timing}}",
+    "inProgress": "in progress",
+    "partial": "partly before range",
+    "clearPasses_one": "{{count}} clear pass",
+    "clearPasses_other": "{{count}} clear passes",
+    "peak": "Peak",
+    "on": "on {{date}}",
+    "beforeData": "before data",
+    "stillGreen": "still green",
+    "daysGreen_one": "{{count}} day green",
+    "daysGreen_other": "{{count}} days green",
+    "carryover": "Only the tail of the previous crop",
+    "noCrop": "No clear crop (peak NDVI {{peak}})",
+    "note": "Green-up and harvest are when NDVI crosses 0.35 on the way up and down. Peak change compares the same season a year earlier."
+  },
+  "ranges": {
+    "years_one": "{{count}} yr",
+    "years_other": "{{count}} yrs"
+  },
+  "chart": {
+    "setSide": {
+      "left": "Click to set the left side",
+      "right": "Click to set the right side"
+    },
+    "showDay": "Click to show this day on the map",
+    "onMap": "On map",
+    "expand": "Expand chart",
+    "legendCloud": "cloud",
+    "legendPeak": "season peak",
+    "passes_one": "{{count}} pass",
+    "passes_other": "{{count}} passes",
+    "clickHint": "Click the chart to see that day on the map",
+    "fieldRange": "Field range",
+    "clearPct": "{{pct}}% clear",
+    "hiddenField": "Hidden: only {{pct}}% of the field was cloud-free",
+    "hiddenSpot": "Hidden: {{what}} at this spot",
+    "cloudy": "cloudy",
+    "sceneCloud": "Scene cloud {{pct}}%"
+  },
+  "inspect": {
+    "clickField": "Click a field on the map",
+    "clickFieldHint": "See how its crop grew, peaked and was harvested, season after season.",
+    "checking": "Saved on this device · checking for newer passes…",
+    "searching": "Finding every pass over this spot…",
+    "reading": "Reading {{n}} of {{total}} passes…",
+    "loadFailed": "Couldn't load the timeline. Retry",
+    "empty": "No Sentinel-2 passes found here for this period.",
+    "source": "Sentinel-2 L2A surface reflectance via Microsoft Planetary Computer",
+    "chartTitle": "Crop-health timeline",
+    "tabTimeline": "Crop timeline",
+    "tabPixel": "Pixel"
+  },
+  "scl": {
+    "0": "No data",
+    "1": "Saturated / defective",
+    "2": "Dark area / shadow",
+    "3": "Cloud shadow",
+    "4": "Vegetation",
+    "5": "Bare soil",
+    "6": "Water",
+    "7": "Unclassified",
+    "8": "Cloud (medium)",
+    "9": "Cloud (high)",
+    "10": "Thin cirrus",
+    "11": "Snow / ice",
+    "unknown": "Unknown"
+  },
+  "pixel": {
+    "clickAnywhere": "Click anywhere on the map",
+    "clickHint": "We'll read the Sentinel-2 pixel there and estimate crop health.",
+    "location": "Location",
+    "reading": "Reading pixel values…",
+    "empty": "No clear Sentinel-2 pass found here for this period. Try another spot or switch to \"{{latest}}\".",
+    "error": "Couldn't read this pixel. The data service may be busy, so try again.",
+    "looksLike": "Looks like",
+    "classes": {
+      "water": "Water / built-up",
+      "bare": "Bare soil or harvested",
+      "sparse": "Sparse or stressed crop",
+      "moderate": "Moderate vegetation",
+      "dense": "Dense, healthy crop"
+    },
+    "ndviGauge": "NDVI · vegetation",
+    "ndmiGauge": "NDMI · moisture",
+    "spectral": "Spectral signature",
+    "spectralHint": "Surface reflectance per band (hover a bar for details).",
+    "scene": "Scene",
+    "classified": "Pixel classified as: {{what}}",
+    "unreliable": "(values may be unreliable)",
+    "hint": "Reads the pass the map is showing: the locked date, the selected season's clearest pass, or the latest clear one. Values are Level-2A surface reflectance from Planetary Computer, and repeat clicks on the same spot are instant."
+  },
+  "area": {
+    "tooBig": "That area is {{area}}. Field analysis works up to 50 km², so draw a smaller area.",
+    "field": "Field",
+    "analysed": "Analysed field",
+    "analyseThis": "Analyse this field",
+    "removeFromChart": "Remove {{name}} from the chart",
+    "compareOnChart": "Compare {{name}} on the chart",
+    "removeComparison": "Remove from comparison",
+    "compareChart": "Compare on the chart",
+    "deleteAria": "Delete {{name}} from the map",
+    "deleteTitle": "Delete this field from the map",
+    "cancelDrawing": "Cancel drawing",
+    "empty": "Outline a field (or a whole village block) to see how its crop did, pass by pass.",
+    "drawField": "Draw field",
+    "pickField": "Pick a field above, or click one on the map.",
+    "tipCompare": "Tip: press + on another field to compare it on the same chart.",
+    "downloadCsv": "Download CSV",
+    "fieldNdvi": "field NDVI",
+    "searching": "Finding every pass over this field…",
+    "analysing": "Analysing {{n}} of {{total}} passes…",
+    "failed": "Couldn't analyse this field. Retry",
+    "none": "No Sentinel-2 passes found over this field for this period.",
+    "latestNdvi": "Latest NDVI",
+    "noClearYet": "no clear pass yet",
+    "uniformity": {
+      "label": "Uniformity",
+      "even": "Even",
+      "some": "Some variation",
+      "patchy": "Patchy"
+    },
+    "clearPasses": "Clear passes",
+    "nOfTotal": "{{n}} of {{total}}",
+    "clearRule": "≥ 50% of the field cloud-free",
+    "hint": "Each pass is averaged over the field's cloud-free pixels on Planetary Computer's servers (Sentinel-2 L2A). Results are saved on this device, so reopening the field is instant.",
+    "chartTitle": "{{name}} · crop health",
+    "compared": "Fields compared",
+    "now": "Now",
+    "comparedNote": "\"{{now}}\" is the latest clear NDVI; season columns show each field's peak NDVI."
+  },
+  "fieldMaps": {
+    "title": "Field maps",
+    "off": "Off",
+    "zones": "Vigour zones",
+    "change": "Change",
+    "classes": {
+      "low": "Weaker",
+      "mid": "Average",
+      "high": "Stronger",
+      "loss2": "Big drop",
+      "loss": "Drop",
+      "same": "Little change",
+      "gain": "Gain",
+      "gain2": "Big gain"
+    },
+    "to": "to",
+    "dateOnMap": "the date on the map",
+    "latestClear": "latest clear pass",
+    "compareDates": "your compare dates",
+    "monthApart": "about a month apart",
+    "reading": "Reading the field's pixels…",
+    "waiting": "Available once the analysis above finishes.",
+    "needsOne": "Needs a clear pass.",
+    "needsTwo": "Needs two clear passes at least two weeks apart.",
+    "cloudyOne": "Too much of the field was cloudy on that date. Pick a clearer date on the chart.",
+    "cloudyTwo": "Too much of the field was cloudy on one of those dates. Pick a clearer date on the chart.",
+    "error": "Couldn't read the field's pixels. The data service may be busy, so try again.",
+    "zonesNote": "Thirds of this field's own NDVI (mean {{mean}}), so weaker patches stand out even in a good crop.",
+    "cloudyBlank": "{{pct}}% of the field was cloudy and is left blank.",
+    "avgChange": "Average change {{delta}} NDVI.",
+    "cloudyOneDate": "{{pct}}% of the field was cloudy on one date and is left blank.",
+    "useCompare": "Use Compare on the chart to pick other dates."
+  }
+}

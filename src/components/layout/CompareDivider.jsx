@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronsLeftRight, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useMapView } from "@/map/MapContext";
 import { getSwipePosition, setSwipePosition } from "@/map/pcImagery";
 import { useAppStore } from "@/store/useAppStore";
@@ -9,6 +10,7 @@ import { formatDate } from "@/lib/format";
 export const COMPARE_COLORS = { left: "#fbbf24", right: "#a78bfa" };
 
 function DatePill({ item, side, style }) {
+  const { t } = useTranslation();
   return (
     <div
       style={style}
@@ -16,13 +18,14 @@ function DatePill({ item, side, style }) {
     >
       <span className="h-2 w-2 rounded-full" style={{ background: COMPARE_COLORS[side] }} />
       {formatDate(item.date)}
-      <span className="text-white/45">· {Math.round(item.cloud * 100)}% cloud</span>
+      <span className="text-white/45">· {t("common.cloudPct", { pct: Math.round(item.cloud * 100) })}</span>
     </div>
   );
 }
 
 /** Draggable split line for comparing two dates (drives the SwipeViewModel in pcImagery.js). */
 export function CompareDivider() {
+  const { t } = useTranslation();
   const view = useMapView();
   const compare = useAppStore((s) => s.compare);
   const exitCompare = useAppStore((s) => s.exitCompare);
@@ -78,7 +81,7 @@ export function CompareDivider() {
               <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white/90 shadow-[0_0_12px_rgba(0,0,0,0.6)]" />
               <button
                 role="slider"
-                aria-label="Split position"
+                aria-label={t("compare.splitPosition")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(pos)}
@@ -94,7 +97,7 @@ export function CompareDivider() {
               <DatePill item={compare.left} side="left" style={{ right: 22 }} />
               <button
                 onClick={exitCompare}
-                aria-label="Exit split compare"
+                aria-label={t("compare.exit")}
                 className="glass pointer-events-auto absolute left-0 -translate-x-1/2 grid h-8 w-8 place-items-center rounded-full text-white/75 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow"
               >
                 <X className="h-3.5 w-3.5" />

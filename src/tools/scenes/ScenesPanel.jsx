@@ -1,4 +1,5 @@
 import { Info, List, Loader2, MapPin, RefreshCw, Rows3, ZoomIn } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/useAppStore";
 import { useMapView } from "@/map/MapContext";
 import { flyTo } from "@/map/engine";
@@ -10,12 +11,12 @@ import { SceneCard } from "./SceneCard";
 import { SceneList } from "./SceneList";
 import { CloudFilter, SeasonChips } from "./SceneFilters";
 
-const VIEW_OPTIONS = [
-  { value: "strip", label: <><Rows3 className="h-3.5 w-3.5" /> On map</> },
-  { value: "list", label: <><List className="h-3.5 w-3.5" /> List</> },
-];
-
 export function ScenesPanel() {
+  const { t } = useTranslation();
+  const VIEW_OPTIONS = [
+    { value: "strip", label: <><Rows3 className="h-3.5 w-3.5" /> {t("scenesPanel.onMap")}</> },
+    { value: "list", label: <><List className="h-3.5 w-3.5" /> {t("scenesPanel.list")}</> },
+  ];
   const view = useMapView();
   const { scenes, status, at } = useScenesStore();
   const filter = useAppStore((s) => s.sceneFilter);
@@ -31,7 +32,7 @@ export function ScenesPanel() {
       <SceneCard />
 
       <PanelSection
-        title="Passes over this spot"
+        title={t("scenesPanel.passesHere")}
         aside={
           status === "loading" ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-glow" />
@@ -39,7 +40,7 @@ export function ScenesPanel() {
             <button
               onClick={() => view && queryScenesAt(view.center.clone())}
               disabled={!view || status === "zoom"}
-              aria-label="Search again at map centre"
+              aria-label={t("scenesPanel.searchAgain")}
               className="grid h-6 w-6 place-items-center rounded-md text-white/45 outline-none hover:bg-white/10 hover:text-white disabled:opacity-30"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -49,12 +50,12 @@ export function ScenesPanel() {
       >
         {status === "zoom" ? (
           <div className="rounded-2xl border border-dashed border-white/10 p-5 text-center">
-            <p className="text-xs text-white/55">Zoom in to field level to list the satellite passes over the map centre.</p>
+            <p className="text-xs text-white/55">{t("scenesPanel.zoomIn")}</p>
             <button
               onClick={() => flyTo(view, { zoom: 11 }, { duration: 1200 })}
               className="mx-auto mt-3 flex items-center gap-1.5 rounded-lg bg-leaf-300 px-3 py-1.5 text-xs font-semibold text-ink-950 outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white"
             >
-              <ZoomIn className="h-3.5 w-3.5" /> Zoom in
+              <ZoomIn className="h-3.5 w-3.5" /> {t("zoomHint.button")}
             </button>
           </div>
         ) : (
@@ -68,49 +69,47 @@ export function ScenesPanel() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-white/[0.04] py-2.5">
                   <p className="text-lg font-semibold tabular-nums text-white">{scenes.length}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-white/40">Passes</p>
+                  <p className="text-[10px] uppercase tracking-wider text-white/40">{t("scenesPanel.passes")}</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.04] py-2.5">
                   <p className="text-lg font-semibold tabular-nums text-leaf-300">{matching}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-white/40">Match</p>
+                  <p className="text-[10px] uppercase tracking-wider text-white/40">{t("scenesPanel.match")}</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.04] py-2.5">
                   <p className="text-lg font-semibold tabular-nums text-white">{clearest ? `${Math.round(clearest.cloud * 100)}%` : "—"}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-white/40">Clearest</p>
+                  <p className="text-[10px] uppercase tracking-wider text-white/40">{t("scenesPanel.clearest")}</p>
                 </div>
               </div>
             )}
-            {status === "error" && <p className="text-xs text-red-300">Couldn't reach the Sentinel-2 catalogue. Try the refresh button.</p>}
+            {status === "error" && <p className="text-xs text-red-300">{t("scenesPanel.error")}</p>}
           </>
         )}
       </PanelSection>
 
-      <PanelSection title="Filter">
+      <PanelSection title={t("scenesPanel.filter")}>
         <SeasonChips />
         <CloudFilter />
       </PanelSection>
 
-      <PanelSection title="Timeline" aside={<Segmented options={VIEW_OPTIONS} value={timelineView} onChange={setTimelineView} />}>
+      <PanelSection title={t("scenesPanel.timeline")} aside={<Segmented options={VIEW_OPTIONS} value={timelineView} onChange={setTimelineView} />}>
         {timelineView === "list" ? (
           <SceneList />
         ) : timelineOpen ? (
           <Hint icon={Info}>
-            The timeline floats over the map. Drag it by its handle to move it, and double-click the handle to snap it back. Use ← → to
-            step between passes.
+            {t("scenesPanel.timelineHint")}
           </Hint>
         ) : (
           <button
             onClick={() => setTimelineOpen(true)}
             className="w-full rounded-xl py-2.5 text-xs font-medium text-white/75 ring-1 ring-white/15 outline-none hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-teal-glow"
           >
-            Show timeline on map
+            {t("scenesPanel.showTimeline")}
           </button>
         )}
       </PanelSection>
 
       <Hint icon={Info}>
-        A new pass arrives every few days. Bar height and colour show how clear each one is: tall and green means cloud-free.
-        Passes only cover the last ~14 months.
+        {t("scenesPanel.hint")}
       </Hint>
     </div>
   );

@@ -3,6 +3,16 @@
  * MVP uses Esri "Sentinel-2 Views" (public, L1C, rolling ~14 months).
  * Switching to L2A later should only change this file (see docs/PLAN.md).
  */
+import { t } from "@/i18n";
+
+/** Text fields that follow the current language: getters reading `<prefix>.<field>` from the locales. */
+function localized(obj, prefix, fields) {
+  for (const [field, key] of Object.entries(fields)) {
+    Object.defineProperty(obj, field, { get: () => t(`${prefix}.${key}`), enumerable: true });
+  }
+  return obj;
+}
+
 export const SENTINEL2 = {
   id: "s2-views",
   title: "Sentinel-2 (Esri Views)",
@@ -14,19 +24,19 @@ export const SENTINEL2 = {
   toReflectance: (dn) => (dn - 1000) / 10000,
   /** 1-based band positions in the service (Views: position 11 is B10 cirrus). */
   bands: [
-    { id: "B1", name: "Coastal aerosol", nm: 443 },
-    { id: "B2", name: "Blue", nm: 490 },
-    { id: "B3", name: "Green", nm: 560 },
-    { id: "B4", name: "Red", nm: 665 },
-    { id: "B5", name: "Red edge 1", nm: 705 },
-    { id: "B6", name: "Red edge 2", nm: 740 },
-    { id: "B7", name: "Red edge 3", nm: 783 },
-    { id: "B8", name: "NIR", nm: 842 },
-    { id: "B8A", name: "Narrow NIR", nm: 865 },
-    { id: "B9", name: "Water vapour", nm: 945 },
-    { id: "B10", name: "Cirrus", nm: 1375 },
-    { id: "B11", name: "SWIR 1", nm: 1610 },
-    { id: "B12", name: "SWIR 2", nm: 2190 },
+    { id: "B1", nm: 443 },
+    { id: "B2", nm: 490 },
+    { id: "B3", nm: 560 },
+    { id: "B4", nm: 665 },
+    { id: "B5", nm: 705 },
+    { id: "B6", nm: 740 },
+    { id: "B7", nm: 783 },
+    { id: "B8", nm: 842 },
+    { id: "B8A", nm: 865 },
+    { id: "B9", nm: 945 },
+    { id: "B10", nm: 1375 },
+    { id: "B11", nm: 1610 },
+    { id: "B12", nm: 2190 },
   ],
   attribution: "Sentinel-2 imagery: Copernicus / ESA, served by Esri",
 };
@@ -38,34 +48,26 @@ export const SENTINEL2 = {
 export const IMAGERY_PRESETS = [
   {
     id: "natural",
-    label: "Natural colour",
     bands: "B4 · B3 · B2",
     rasterFunction: "Natural Color with DRA",
-    blurb: "What your eye would see from orbit.",
     swatch: "linear-gradient(135deg,#5b7a3a 0%,#a8a07a 45%,#6b8fa8 100%)",
   },
   {
     id: "agriculture",
-    label: "Agriculture",
     bands: "B11 · B8 · B2",
     rasterFunction: "Agriculture with DRA",
-    blurb: "Healthy crops glow bright green; bare soil turns mauve.",
     swatch: "linear-gradient(135deg,#1f9d55 0%,#7ee08a 40%,#b37fa8 100%)",
   },
   {
     id: "cir",
-    label: "Colour infrared",
     bands: "B8 · B4 · B3",
     rasterFunction: "Color Infrared with DRA",
-    blurb: "Vigorous vegetation shows as vivid red.",
     swatch: "linear-gradient(135deg,#b3122e 0%,#e2557a 45%,#5fa3b8 100%)",
   },
   {
     id: "swir",
-    label: "Short-wave IR",
     bands: "B12 · B8A · B4",
     rasterFunction: "Short-wave Infrared with DRA",
-    blurb: "Cuts through haze; highlights moisture and burn scars.",
     swatch: "linear-gradient(135deg,#2c7a3f 0%,#c9a25c 50%,#3d5a80 100%)",
   },
 ];
@@ -73,31 +75,28 @@ export const IMAGERY_PRESETS = [
 export const INDEX_PRESETS = [
   {
     id: "ndvi",
-    label: "NDVI",
-    long: "Vegetation health",
     formula: "(B8 − B4) / (B8 + B4)",
     rasterFunction: "NDVI Colormap",
-    blurb: "How green and vigorous the crop canopy is. The go-to crop health index.",
     legend: {
       gradient: "linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#1a9850,#006837)",
-      min: "Bare / water",
-      max: "Dense healthy crop",
     },
   },
   {
     id: "ndmi",
-    label: "NDMI",
-    long: "Crop moisture",
     formula: "(B8 − B11) / (B8 + B11)",
     rasterFunction: "NDMI Colorized",
-    blurb: "Water content in leaves. Spots drought stress before it's visible.",
     legend: {
       gradient: "linear-gradient(90deg,#b2182b,#ef8a62,#fddbc7,#d1e5f0,#67a9cf,#2166ac)",
-      min: "Dry / stressed",
-      max: "Well watered",
     },
   },
 ];
+
+for (const b of SENTINEL2.bands) localized(b, "bands", { name: b.id });
+for (const p of IMAGERY_PRESETS) localized(p, `presets.${p.id}`, { label: "label", blurb: "blurb" });
+for (const p of INDEX_PRESETS) {
+  localized(p, `presets.${p.id}`, { label: "label", long: "long", blurb: "blurb" });
+  localized(p.legend, `presets.${p.id}`, { min: "legendMin", max: "legendMax" });
+}
 
 export const ALL_PRESETS = [...IMAGERY_PRESETS, ...INDEX_PRESETS];
 export const getPreset = (id) => ALL_PRESETS.find((p) => p.id === id) ?? IMAGERY_PRESETS[0];

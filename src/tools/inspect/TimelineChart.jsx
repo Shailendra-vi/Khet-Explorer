@@ -12,7 +12,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 import { getSeasonBands, SEASON_COLORS } from "@/config/seasons";
+import { sclName } from "@/config/planetary";
 import { formatDate } from "@/lib/format";
 import { ndviLabel } from "./summarize";
 
@@ -32,6 +34,7 @@ function monthTicks(from, to) {
 }
 
 function TooltipCard({ active, payload, hoverRef, pickHint, overlays, mainLabel }) {
+  const { t } = useTranslation();
   const row = active ? payload?.[0]?.payload : null;
   const p = row?.raw ?? null;
   // Remembered for click-to-select: the main series' pass, or an overlay's pass on that day
@@ -55,12 +58,16 @@ function TooltipCard({ active, payload, hoverRef, pickHint, overlays, mainLabel 
           )}
           {p.p10 != null && (
             <p className="text-white/55">
-              Field range <span className="font-mono">{p.p10.toFixed(2)}–{p.p90.toFixed(2)}</span> · {Math.round(p.clear * 100)}% clear
+              {t("chart.fieldRange")} <span className="font-mono">{p.p10.toFixed(2)}–{p.p90.toFixed(2)}</span> · {t("chart.clearPct", { pct: Math.round(p.clear * 100) })}
             </p>
           )}
         </>
       ) : p ? (
-        <p className="mt-1 text-white/55">Hidden: {p.hiddenReason ?? `${p.sclLabel?.toLowerCase()} at this spot`}</p>
+        <p className="mt-1 text-white/55">
+          {p.clear != null && p.scl == null
+            ? t("chart.hiddenField", { pct: Math.round(p.clear * 100) })
+            : t("chart.hiddenSpot", { what: sclName(p.scl).toLowerCase() })}
+        </p>
       ) : null}
       {overlays.map((o, i) => {
         const op = row[`ovRaw${i}`];
@@ -68,11 +75,11 @@ function TooltipCard({ active, payload, hoverRef, pickHint, overlays, mainLabel 
         return (
           <p key={o.key} className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: o.color }} /> {o.name}{" "}
-            {op.valid ? <span className="font-mono font-semibold">{op.ndvi.toFixed(2)}</span> : <span className="text-white/45">cloudy</span>}
+            {op.valid ? <span className="font-mono font-semibold">{op.ndvi.toFixed(2)}</span> : <span className="text-white/45">{t("chart.cloudy")}</span>}
           </p>
         );
       })}
-      {p && <p className="mt-1 text-white/35">Scene cloud {Math.round(p.cloud * 100)}%</p>}
+      {p && <p className="mt-1 text-white/35">{t("chart.sceneCloud", { pct: Math.round(p.cloud * 100) })}</p>}
       {pickHint && <p className="mt-0.5 font-medium text-teal-glow">{pickHint}</p>}
     </div>
   );
@@ -84,6 +91,8 @@ function TooltipCard({ active, payload, hoverRef, pickHint, overlays, mainLabel 
  * overlays: extra series drawn as thin lines (field comparison) → [{ key, name, color, points }]
  */
 export default function TimelineChart({ points, seasons = [], showNdmi, height = 200, onPick, pickHint, rangeStart, marks = [], overlays = [], mainLabel }) {
+  const { i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage;
   const hoverRef = useRef(null);
 
   const { data, from, to, bands, ticks } = useMemo(() => {
@@ -116,7 +125,7 @@ export default function TimelineChart({ points, seasons = [], showNdmi, height =
       bands: getSeasonBands(from, to),
       ticks: monthTicks(from, to),
     };
-  }, [points, rangeStart, overlays]);
+  }, [points, rangeStart, overlays, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const showBand = data.some((d) => d.band);
 
   return (
@@ -151,7 +160,7 @@ export default function TimelineChart({ points, seasons = [], showNdmi, height =
             ticks={ticks}
             tickFormatter={(t) => {
               const d = new Date(t);
-              return d.getMonth() === 0 ? String(d.getFullYear()) : d.toLocaleDateString("en-IN", { month: "short" });
+              return d.getMonth() === 0 ? String(d.getFullYear()) : formatDate(t, { month: "short" });
             }}
             tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
             axisLine={{ stroke: "rgba(255,255,255,0.15)" }}

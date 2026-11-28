@@ -1,31 +1,41 @@
-const nf = (digits) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: digits });
+import { intlLocale, t } from "@/i18n";
 
-/** Area in square metres → readable value in the chosen unit. */
+/** Number formatter for the current language (Latin digits, Indian grouping). */
+const nf = (digits) => new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: digits });
+
+export function formatNumber(v, digits = 0) {
+  if (v == null || Number.isNaN(v)) return "—";
+  return nf(digits).format(v);
+}
+
+/** Area units; labels come from the translation files (units.<id>.short / .long). */
 export const AREA_UNITS = {
-  ha: { label: "ha", long: "hectares", factor: 1 / 10_000 },
-  acre: { label: "ac", long: "acres", factor: 1 / 4046.8564224 },
-  km2: { label: "km²", long: "sq. km", factor: 1 / 1_000_000 },
-  m2: { label: "m²", long: "sq. m", factor: 1 },
+  ha: { factor: 1 / 10_000 },
+  acre: { factor: 1 / 4046.8564224 },
+  km2: { factor: 1 / 1_000_000 },
+  m2: { factor: 1 },
 };
 
 export const LENGTH_UNITS = {
-  km: { label: "km", factor: 1 / 1000 },
-  m: { label: "m", factor: 1 },
-  mi: { label: "mi", factor: 1 / 1609.344 },
+  km: { factor: 1 / 1000 },
+  m: { factor: 1 },
+  mi: { factor: 1 / 1609.344 },
 };
 
+export const unitLabel = (unit) => t(`units.${unit}.short`);
+export const unitLongLabel = (unit) => t(`units.${unit}.long`);
+
+/** Area in square metres → readable value in the chosen unit. */
 export function formatArea(m2, unit = "ha") {
   if (m2 == null || Number.isNaN(m2)) return "—";
-  const u = AREA_UNITS[unit];
-  const v = m2 * u.factor;
-  return `${nf(v < 10 ? 2 : v < 1000 ? 1 : 0).format(v)} ${u.label}`;
+  const v = m2 * AREA_UNITS[unit].factor;
+  return `${nf(v < 10 ? 2 : v < 1000 ? 1 : 0).format(v)} ${unitLabel(unit)}`;
 }
 
 export function formatLength(m, unit = "km") {
   if (m == null || Number.isNaN(m)) return "—";
-  const u = LENGTH_UNITS[unit];
-  const v = m * u.factor;
-  return `${nf(v < 10 ? 2 : 1).format(v)} ${u.label}`;
+  const v = m * LENGTH_UNITS[unit].factor;
+  return `${nf(v < 10 ? 2 : 1).format(v)} ${unitLabel(unit)}`;
 }
 
 export function formatLatLon(lat, lon) {
@@ -35,7 +45,8 @@ export function formatLatLon(lat, lon) {
   return `${Math.abs(lat).toFixed(4)}°${ns}  ${Math.abs(lon).toFixed(4)}°${ew}`;
 }
 
-export function formatDate(ms) {
+/** Dates in the current language, e.g. "6 Mar 2026" / "6 मार्च 2026". Options override the default. */
+export function formatDate(ms, options) {
   if (!ms) return "—";
-  return new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(ms).toLocaleDateString(intlLocale(), options ?? { day: "numeric", month: "short", year: "numeric" });
 }

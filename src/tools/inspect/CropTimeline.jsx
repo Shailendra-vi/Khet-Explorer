@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeftRight, CloudOff, Columns2, Expand, Loader2, MousePointerClick, RefreshCw, RotateCcw, Sparkles, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Segmented } from "@/components/ui/Segmented";
 import { PanelSection } from "@/components/ui/PanelSection";
 import { useAppStore } from "@/store/useAppStore";
@@ -32,6 +33,7 @@ export function useRangeStart(years) {
 
 /** Full-screen version of the chart for a closer look. */
 export function ExpandedChart({ open, onClose, children, title }) {
+  const { t } = useTranslation();
   return (
     <AnimatePresence>
       {open && (
@@ -55,7 +57,7 @@ export function ExpandedChart({ open, onClose, children, title }) {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-white">{title}</h2>
-              <button onClick={onClose} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-white/55 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
+              <button onClick={onClose} aria-label={t("common.close")} className="grid h-8 w-8 place-items-center rounded-lg text-white/55 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -69,6 +71,7 @@ export function ExpandedChart({ open, onClose, children, title }) {
 
 /** Chart ↔ map: clicking a pass shows it on the map (or fills a side in split compare); marks show what's on the map. */
 export function usePassPicking() {
+  const { t, i18n } = useTranslation();
   const scene = useAppStore((s) => s.scene);
   const compare = useAppStore((s) => s.compare);
   const pick = (p) => {
@@ -77,29 +80,30 @@ export function usePassPicking() {
     if (s.compare) s.setCompareSide(item);
     else s.showPcImage(item);
   };
-  const pickHint = compare ? `Click to set the ${compare.target} side` : "Click to show this day on the map";
+  const pickHint = compare ? t(`chart.setSide.${compare.target}`) : t("chart.showDay");
   const marks = useMemo(() => {
     if (compare) {
       return [
-        compare.left && { date: compare.left.date, color: COMPARE_COLORS.left, label: "L" },
-        compare.right && { date: compare.right.date, color: COMPARE_COLORS.right, label: "R" },
+        compare.left && { date: compare.left.date, color: COMPARE_COLORS.left, label: t("compare.short.left") },
+        compare.right && { date: compare.right.date, color: COMPARE_COLORS.right, label: t("compare.short.right") },
       ].filter(Boolean);
     }
-    return scene ? [{ date: scene.date, color: COMPARE_COLORS.left, label: "On map" }] : [];
-  }, [compare, scene]);
+    return scene ? [{ date: scene.date, color: COMPARE_COLORS.left, label: t("chart.onMap") }] : [];
+  }, [compare, scene, t, i18n.resolvedLanguage]);
   return { pick, pickHint, marks };
 }
 
 export function CropTimeline({ point }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage;
   const { status, points, total, years, location } = useTimeseriesStore();
   const { pick, pickHint, marks } = usePassPicking();
   const [showNdmi, setShowNdmi] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const rangeStart = useRangeStart(years);
-  const summary = useMemo(() => summarize(points), [points]);
+  const summary = useMemo(() => summarize(points), [points, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const busy = status === "searching" || status === "sampling";
-  const metrics = useMemo(() => (busy ? [] : seasonMetrics(points)), [points, busy]);
-  
+  const metrics = useMemo(() => (busy ? [] : seasonMetrics(points)), [points, busy, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!point && status === "idle") {
     return (
@@ -107,8 +111,8 @@ export function CropTimeline({ point }) {
         <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 2.4 }}>
           <MousePointerClick className="mb-3 h-8 w-8 text-leaf-300" />
         </motion.div>
-        <p className="text-sm font-medium text-white">Click a field on the map</p>
-        <p className="mt-1 text-xs text-white/50">See how its crop grew, peaked and was harvested, season after season.</p>
+        <p className="text-sm font-medium text-white">{t("inspect.clickField")}</p>
+        <p className="mt-1 text-xs text-white/50">{t("inspect.clickFieldHint")}</p>
       </div>
     );
   }
@@ -153,7 +157,7 @@ export function CropTimeline({ point }) {
           <button
             onClick={() => setExpanded(true)}
             disabled={!points.length}
-            aria-label="Expand chart"
+            aria-label={t("chart.expand")}
             className="grid h-7 w-7 place-items-center rounded-lg text-white/55 outline-none ring-1 ring-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow disabled:opacity-30"
           >
             <Expand className="h-3.5 w-3.5" />
@@ -167,10 +171,10 @@ export function CropTimeline({ point }) {
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1"><span className="h-0.5 w-3 rounded bg-leaf-300" /> NDVI</span>
             {showNdmi && <span className="flex items-center gap-1"><span className="h-0.5 w-3 rounded bg-sky-400" /> NDMI</span>}
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-slate-400" /> cloud</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-sun-400" /> season peak</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-slate-400" /> {t("chart.legendCloud")}</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-sun-400" /> {t("chart.legendPeak")}</span>
           </span>
-          {points.length > 0 && <span className="tabular-nums">{points.length} passes</span>}
+          {points.length > 0 && <span className="tabular-nums">{t("chart.passes", { count: points.length })}</span>}
         </div>
       </div>
 
@@ -180,14 +184,14 @@ export function CropTimeline({ point }) {
       <AnimatePresence>
         {status === "checking" && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-[11px] text-white/45">
-            <Loader2 className="h-3 w-3 animate-spin" /> Saved on this device · checking for newer passes…
+            <Loader2 className="h-3 w-3 animate-spin" /> {t("inspect.checking")}
           </motion.p>
         )}
         {busy && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
             <div className="flex items-center gap-2 text-xs text-white/60">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-glow" />
-              {status === "searching" ? "Finding every pass over this spot…" : `Reading ${points.length} of ${total} passes…`}
+              {status === "searching" ? t("inspect.searching") : t("inspect.reading", { n: points.length, total })}
             </div>
             {status === "sampling" && total > 0 && (
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
@@ -203,10 +207,10 @@ export function CropTimeline({ point }) {
           onClick={() => location && loadTimeseries(location, years)}
           className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs text-red-200 ring-1 ring-red-400/30 hover:bg-red-500/10"
         >
-          <RefreshCw className="h-3.5 w-3.5" /> Couldn't load the timeline. Retry
+          <RefreshCw className="h-3.5 w-3.5" /> {t("inspect.loadFailed")}
         </button>
       )}
-      {status === "empty" && <p className="text-xs text-white/55">No Sentinel-2 passes found here for this period.</p>}
+      {status === "empty" && <p className="text-xs text-white/55">{t("inspect.empty")}</p>}
 
       {/* plain-language reading */}
       <SummaryBlock summary={summary} />
@@ -215,11 +219,11 @@ export function CropTimeline({ point }) {
 
       {location && (
         <p className="font-mono text-[10px] text-white/35">
-          {formatLatLon(location.lat, location.lon)} · Sentinel-2 L2A surface reflectance via Microsoft Planetary Computer
+          {formatLatLon(location.lat, location.lon)} · {t("inspect.source")}
         </p>
       )}
 
-      <ExpandedChart open={expanded} onClose={() => setExpanded(false)} title="Crop-health timeline">
+      <ExpandedChart open={expanded} onClose={() => setExpanded(false)} title={t("inspect.chartTitle")}>
         {chart(420)}
         {summary && <p className="mt-4 text-sm text-white/70">{summary.sentences.join(" ")}</p>}
       </ExpandedChart>
@@ -231,6 +235,7 @@ const btn =
   "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium outline-none ring-1 transition focus-visible:ring-2 focus-visible:ring-teal-glow";
 
 function SideChip({ side, item, active, onClick }) {
+  const { t } = useTranslation();
   const color = COMPARE_COLORS[side];
   return (
     <button
@@ -241,9 +246,9 @@ function SideChip({ side, item, active, onClick }) {
     >
       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
       <span className="min-w-0">
-        <span className="block text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">{side}</span>
+        <span className="block text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">{t(`compare.side.${side}`)}</span>
         <span className={cn("block truncate text-xs", item ? "font-semibold text-white" : "text-white/45")}>
-          {item ? formatDate(item.date) : "Pick a date"}
+          {item ? formatDate(item.date) : t("compare.pickDate")}
         </span>
       </span>
     </button>
@@ -252,13 +257,14 @@ function SideChip({ side, item, active, onClick }) {
 
 /** What's on the map: the picked date with Compare / Reset, or the split-compare controls. */
 export function MapDateBar({ hasPoints }) {
+  const { t } = useTranslation();
   const scene = useAppStore((s) => s.scene);
   const compare = useAppStore((s) => s.compare);
   const { startCompare, clearScene, exitCompare, setCompareTarget, swapCompare } = useAppStore.getState();
 
   const reset = (
     <button onClick={clearScene} className={cn(btn, "text-white/70 ring-white/10 hover:bg-white/10 hover:text-white")}>
-      <RotateCcw className="h-3.5 w-3.5" /> Current imagery
+      <RotateCcw className="h-3.5 w-3.5" /> {t("imagery.current")}
     </button>
   );
 
@@ -268,11 +274,11 @@ export function MapDateBar({ hasPoints }) {
       <div className="space-y-2.5 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/10">
         <div className="flex items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-white">
-            <Columns2 className="h-3.5 w-3.5 text-teal-glow" /> Split compare
+            <Columns2 className="h-3.5 w-3.5 text-teal-glow" /> {t("compare.title")}
           </p>
           <div className="flex items-center gap-1">
             <button onClick={exitCompare} className={cn(btn, "text-white/70 ring-white/10 hover:bg-white/10 hover:text-white")}>
-              <X className="h-3.5 w-3.5" /> Exit
+              <X className="h-3.5 w-3.5" /> {t("compare.exitShort")}
             </button>
             {reset}
           </div>
@@ -282,7 +288,7 @@ export function MapDateBar({ hasPoints }) {
           <button
             onClick={swapCompare}
             disabled={!both}
-            aria-label="Swap sides"
+            aria-label={t("compare.swap")}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow disabled:opacity-30"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -291,8 +297,8 @@ export function MapDateBar({ hasPoints }) {
         </div>
         <p className="text-[11px] leading-relaxed text-white/50">
           {both
-            ? "Drag the line on the map to compare. To change a date, tap its side, then click the chart."
-            : `Now click a date on the chart for the ${compare.target} side.`}
+            ? t("compare.dragHint")
+            : t(`compare.nowPick.${compare.target}`)}
         </p>
       </div>
     );
@@ -303,13 +309,13 @@ export function MapDateBar({ hasPoints }) {
       <div className="flex items-center gap-2 rounded-2xl bg-white/[0.03] py-2 pl-3 pr-2 ring-1 ring-white/10">
         <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: COMPARE_COLORS.left }} />
         <div className="min-w-0 flex-1">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">On the map</p>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">{t("compare.onTheMap")}</p>
           <p className="truncate text-xs font-semibold text-white">
-            {formatDate(scene.date)} <span className="font-normal text-white/45">· {Math.round(scene.cloud * 100)}% cloud</span>
+            {formatDate(scene.date)} <span className="font-normal text-white/45">· {t("common.cloudPct", { pct: Math.round(scene.cloud * 100) })}</span>
           </p>
         </div>
         <button onClick={startCompare} className={cn(btn, "text-teal-glow ring-teal-glow/30 hover:bg-teal-glow/10")}>
-          <Columns2 className="h-3.5 w-3.5" /> Compare
+          <Columns2 className="h-3.5 w-3.5" /> {t("compare.button")}
         </button>
         {reset}
       </div>
@@ -319,14 +325,14 @@ export function MapDateBar({ hasPoints }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <p className="flex items-center gap-1.5 text-[11px] text-white/45">
-        <MousePointerClick className="h-3.5 w-3.5" /> Click the chart to see that day on the map
+        <MousePointerClick className="h-3.5 w-3.5" /> {t("chart.clickHint")}
       </p>
       <button
         onClick={startCompare}
         disabled={!hasPoints}
         className={cn(btn, "shrink-0 text-teal-glow ring-teal-glow/30 hover:bg-teal-glow/10 disabled:opacity-30")}
       >
-        <Columns2 className="h-3.5 w-3.5" /> Compare dates
+        <Columns2 className="h-3.5 w-3.5" /> {t("compare.dates")}
       </button>
     </div>
   );
@@ -334,9 +340,10 @@ export function MapDateBar({ hasPoints }) {
 
 /** Plain-language reading: season peaks as chips, sentences, and how many cloudy dates were hidden. */
 export function SummaryBlock({ summary }) {
+  const { t } = useTranslation();
   if (!summary) return null;
   return (
-    <PanelSection title="What the satellite saw" aside={<Sparkles className="h-3.5 w-3.5 text-sun-400" />}>
+    <PanelSection title={t("summary.title")} aside={<Sparkles className="h-3.5 w-3.5 text-sun-400" />}>
       <div className="flex flex-wrap gap-1.5">
         {summary.seasons.slice(-4).map((s) => (
           <span
@@ -344,21 +351,21 @@ export function SummaryBlock({ summary }) {
             className="rounded-full px-2.5 py-1 text-[11px] font-medium"
             style={{ color: SEASON_COLORS[s.key], background: `${SEASON_COLORS[s.key]}14`, boxShadow: `inset 0 0 0 1px ${SEASON_COLORS[s.key]}55` }}
           >
-            {s.label} · peak {s.peak.toFixed(2)}
+            {t("summary.chip", { season: s.label, peak: s.peak.toFixed(2) })}
           </span>
         ))}
       </div>
       <ul className="space-y-1.5 text-xs leading-relaxed text-white/70">
-        {summary.sentences.map((t) => (
-          <li key={t} className="flex gap-2">
+        {summary.sentences.map((line) => (
+          <li key={line} className="flex gap-2">
             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-leaf-300" />
-            {t}
+            {line}
           </li>
         ))}
       </ul>
       {summary.skipped > 0 && (
         <p className="flex items-center gap-1.5 text-[11px] text-white/40">
-          <CloudOff className="h-3 w-3" /> {summary.skipped} cloudy or hazy dates hidden from the line.
+          <CloudOff className="h-3 w-3" /> {t("summary.skipped", { count: summary.skipped })}
         </p>
       )}
     </PanelSection>

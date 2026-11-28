@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Droplets, Leaf, Lightbulb, RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { INDEX_PRESETS } from "@/config/sentinel2";
 import { useAppStore } from "@/store/useAppStore";
 import { Hint, PanelSection } from "@/components/ui/PanelSection";
@@ -20,13 +21,14 @@ export function IndexLegend({ legend }) {
 }
 
 export function IndicesPanel() {
+  const { t } = useTranslation();
   const presetId = useAppStore((s) => s.presetId);
   const setPreset = useAppStore((s) => s.setPreset);
   const isIndex = INDEX_PRESETS.some((p) => p.id === presetId);
 
   return (
     <div className="space-y-6">
-      <PanelSection title="Choose an index">
+      <PanelSection title={t("indicesPanel.choose")}>
         <div className="grid gap-2.5">
           {INDEX_PRESETS.map((p) => {
             const Icon = ICONS[p.id] ?? Leaf;
@@ -68,13 +70,12 @@ export function IndicesPanel() {
           onClick={() => setPreset("natural")}
           className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-medium text-white/70 ring-1 ring-white/10 outline-none transition hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Back to natural colour
+          <RotateCcw className="h-3.5 w-3.5" /> {t("indicesPanel.backToNatural")}
         </button>
       )}
 
       <Hint icon={Lightbulb}>
-        Compare the same field across seasons: pick an index, then switch between Rabi and Kharif in the status bar. Green-up
-        and harvest show clearly.
+        {t("indicesPanel.hint")}
       </Hint>
     </div>
   );

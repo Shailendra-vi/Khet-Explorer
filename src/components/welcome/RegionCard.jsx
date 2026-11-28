@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/useAppStore";
 import { REGIONS } from "@/config/regions";
-import { getPreset } from "@/config/sentinel2";
 
 /** Small caption card describing the quick-start region the user flew to. */
 export function RegionCard() {
+  const { t } = useTranslation();
   const regionId = useAppStore((s) => s.regionId);
   const setRegion = useAppStore((s) => s.setRegion);
   const presetId = useAppStore((s) => s.presetId);
@@ -25,7 +26,7 @@ export function RegionCard() {
         >
           <button
             onClick={() => setRegion(null)}
-            aria-label="Dismiss"
+            aria-label={t("common.dismiss")}
             className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-lg text-white/45 outline-none transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-glow"
           >
             <X className="h-3.5 w-3.5" />
@@ -38,7 +39,7 @@ export function RegionCard() {
               </p>
               <h3 className="text-sm font-semibold text-white">{region.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-white/60">{region.note}</p>
-              <p className="mt-2 text-[11px] text-leaf-300">Showing: {getPreset(presetId).label}</p>
+              <p className="mt-2 text-[11px] text-leaf-300">{t("regionCard.showing", { preset: t(`presets.${presetId}.label`) })}</p>
             </div>
           </div>
         </motion.div>
